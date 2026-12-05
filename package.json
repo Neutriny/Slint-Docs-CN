@@ -5,6 +5,7 @@
   "description": "Slint文档中文版",
   "author": "Neutriny <neutriny@yeah.net> (https://github.com/Neutriny)",
   "license": "MIT",
+  "packageManager": "pnpm@12.26.0",
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",

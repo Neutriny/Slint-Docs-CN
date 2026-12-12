@@ -31,7 +31,6 @@ const sidebarHref = (/** @type {string} */ url) =>
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://slintcn.neutriny.dev/',
   redirects: {
     '/guide': '/',
     '/reference': '/reference/overview/',
@@ -203,7 +202,7 @@ export default defineConfig({
                     items: [
                       {
                         autogenerate: {
-                          directory: 'generated/reference/elements',
+                          directory: 'reference/elements',
                         },
                       },
                     ],
@@ -213,7 +212,7 @@ export default defineConfig({
                     items: [
                       {
                         autogenerate: {
-                          directory: 'generated/reference/gestures',
+                          directory: 'reference/gestures',
                         },
                       },
                     ],
@@ -223,7 +222,7 @@ export default defineConfig({
                     items: [
                       {
                         autogenerate: {
-                          directory: 'generated/reference/drag-and-drop',
+                          directory: 'reference/drag-and-drop',
                         },
                       },
                     ],
@@ -252,7 +251,7 @@ export default defineConfig({
                     items: [
                       {
                         autogenerate: {
-                          directory: 'generated/reference/window',
+                          directory: 'reference/window',
                         },
                       },
                     ],

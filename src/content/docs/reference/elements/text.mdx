@@ -1,0 +1,277 @@
+---
+title: Text
+description: Text 元素 API。
+---
+
+import SlintProperty from '@slint/common-files/src/components/SlintProperty.astro';
+import CodeSnippetMD from '@slint/common-files/src/components/CodeSnippetMD.astro';
+
+```slint playground
+// text-example.slint
+export component TextExample inherits Window {
+    // Text colored red.
+    Text {
+        x:0; y:0;
+        text: "Hello World";
+        color: red;
+    }
+
+    // This paragraph breaks into multiple lines of text.
+    Text {
+        x:0; y: 30px;
+        text: "This paragraph breaks into multiple lines of text";
+        wrap: word-wrap;
+        width: 150px;
+        height: 100%;
+    }
+}
+```
+
+用于显示文本的 `Text` 元素。
+
+默认情况下，`Text` 元素的 `min-width`、`min-height`、`preferred-width` 和 `preferred-height`
+会被设置为能容纳完整文本的尺寸，如同文本显示在单行上一样
+（除非文本包含显式换行符）。
+不过，如果 `wrap` 属性设置为 `word-wrap`，和/或 `overflow` 属性设置为 `elide`，
+则 `min-width` 会被缩减为零，允许文本换行或被省略，
+而 `preferred-width` 和 `preferred-height` 保持不变。
+
+## 属性
+
+### color
+
+<SlintProperty propName="color" typeName="brush" defaultValue="<depends on theme>">
+文本的颜色。
+
+<CodeSnippetMD imagePath="/src/assets/generated/text-1.png" imageAlt="text color" imageWidth="200" imageHeight="200" needsBackground="true">
+```slint "color: #3586f4;"
+Text {
+    text: "Hello";
+    color: #3586f4;
+    font-size: 40pt;
+}
+```
+</CodeSnippetMD>
+</SlintProperty>
+
+### font-size
+
+<SlintProperty propName="font-size" typeName="length">
+文本的字体大小。
+
+<CodeSnippetMD imagePath="/src/assets/generated/text-2.png" imageAlt="text font-size" imageWidth="200" imageHeight="200" needsBackground="true">
+```slint "font-size: 70pt;"
+Text {
+    text: "Big";
+    color: black;
+    font-size: 70pt;
+}
+```
+</CodeSnippetMD>
+</SlintProperty>
+
+### font-weight
+
+<SlintProperty propName="font-weight" typeName="int">
+字体的粗细。取值范围从 100（最细）到 900（最粗）。400 是正常粗细。预定义常量请使用 [FontWeight](/reference/global-namespaces/font-weight/) 命名空间。
+
+<CodeSnippetMD imagePath="/src/assets/generated/text-3.png" imageAlt="text font-weight" imageWidth="200" imageHeight="200" needsBackground="true">
+```slint 'font-weight: FontWeight.extra-bold;'
+Text {
+    text: "BOLD";
+    color: black;
+    font-size: 30pt;
+    font-weight: FontWeight.extra-bold;
+}
+```
+</CodeSnippetMD>
+</SlintProperty>
+
+### horizontal-alignment
+
+<SlintProperty propName="horizontal-alignment" typeName="enum" enumName="TextHorizontalAlignment" defaultValue="start">
+<CodeSnippetMD imagePath="/src/assets/generated/text-4.png" imageAlt="text-horizontal-alignment" imageWidth="200" imageHeight="200" needsBackground="true">
+```slint "horizontal-alignment: left;"
+Text {
+    x: 0;
+    text: "Hello";
+    color: black;
+    font-size: 40pt;
+    horizontal-alignment: left;
+}
+```
+</CodeSnippetMD>
+</SlintProperty>
+
+### max-lines
+
+<SlintProperty propName="max-lines" typeName="int" defaultValue="0">
+要显示的最大行数。换行后的行也计入该限制，并且在 `overflow` 设置为 `elide` 时，
+省略号会放在最后一个可见行上。
+小于或等于零的值不限制行数。
+</SlintProperty>
+
+### text
+
+<SlintProperty propName="text" typeName="string" defaultValue="&quot;&quot;">
+渲染的文本。
+</SlintProperty>
+
+### vertical-alignment
+
+<SlintProperty propName="vertical-alignment" typeName="enum" enumName="TextVerticalAlignment" defaultValue="top">
+文本的垂直对齐方式。
+</SlintProperty>
+
+### font-family
+
+<SlintProperty propName="font-family" typeName="string">
+用于渲染文本的字体族名称。
+
+<CodeSnippetMD imagePath="/src/assets/generated/text-5.png" imageAlt="text font-family" imageWidth="200" imageHeight="200" needsBackground="true">
+```slint 'font-family: "Comic Sans MS";'
+Text {
+    text: "CoMiC!";
+    color: black;
+    font-size: 40pt;
+    font-family: "Comic Sans MS";
+}
+```
+</CodeSnippetMD>
+
+:::note[注意]
+  请确保字体已加载后再在 `Text` 元素中使用它。
+  更多信息请参阅 [FontHandling](/guide/development/fonts/)。
+:::
+</SlintProperty>
+
+### font-italic
+
+<SlintProperty propName="font-italic" typeName="bool" defaultValue="false">
+字体是否以斜体绘制。
+
+<CodeSnippetMD imagePath="/src/assets/generated/text-6.png" imageAlt="text font-family" imageWidth="200" imageHeight="200" needsBackground="true">
+```slint "font-italic: true;"
+Text {
+    text: "Italic";
+    color: black;
+    font-italic: true;
+    font-size: 40pt;
+}
+```
+</CodeSnippetMD>
+</SlintProperty>
+
+### overflow
+
+<SlintProperty propName="overflow" typeName="enum" enumName="TextOverflow" defaultValue="clip">
+文本超出可用空间时应表现的行为。
+</SlintProperty>
+
+### wrap
+
+<SlintProperty propName="wrap" typeName="enum" enumName="TextWrap" defaultValue="no-wrap">
+<CodeSnippetMD imagePath="/src/assets/generated/text-7.png" imageAlt="wrap" imageWidth="200" imageHeight="200" needsBackground="true">
+```slint "wrap: word-wrap;"
+Text {
+    text: "This paragraph breaks into multiple lines of text";
+    font-size: 20pt;
+    wrap: word-wrap;
+    width: 180px;
+}
+```
+</CodeSnippetMD>
+</SlintProperty>
+
+### letter-spacing
+
+<SlintProperty propName="letter-spacing" typeName="length">
+字母间距允许更改字形之间的间距。正值增加间距，负值减小距离。
+
+<CodeSnippetMD imagePath="/src/assets/generated/text-8.png" imageAlt="text-horizontal-alignment" imageWidth="200" imageHeight="200" needsBackground="true">
+```slint "letter-spacing: 4px;"
+Text {
+    text: "Spaced!";
+    color: black;
+    font-size: 30pt;
+    letter-spacing: 4px;
+}
+```
+</CodeSnippetMD>
+</SlintProperty>
+
+### line-height-factor
+
+<SlintProperty propName="line-height-factor" typeName="float" defaultValue="1">
+行高，以无单位系数（或百分比：`150%` 等于 `1.5`）表示，应用于
+字体的自然行高（ascent + descent + line gap）。默认值 `1` 保持
+自然行高；较大的值使各行分散，较小的值使各行靠拢，`0` 则使它们相互重叠。
+负值或非数值的行为等同于 `1`。与 CSS 的 `line-height` 不同，该系数相对于自然行高，
+而不是字体大小，并且不支持关键字或长度值。
+
+<CodeSnippetMD imagePath="/src/assets/generated/text-9.png" imageAlt="text with increased line height" imageWidth="200" imageHeight="200" needsBackground="true">
+```slint "line-height-factor: 1.5;"
+Text {
+    text: "Two lines\nof text";
+    color: black;
+    font-size: 30pt;
+    line-height-factor: 1.5;
+}
+```
+</CodeSnippetMD>
+</SlintProperty>
+
+### stroke
+
+<SlintProperty propName="stroke" typeName="brush">
+用于文本轮廓的画刷。
+
+<CodeSnippetMD imagePath="/src/assets/generated/text-10.png" imageAlt="text stroke" imageWidth="300" imageHeight="200" needsBackground="true">
+```slint "stroke: darkblue;"
+Text {
+    text: "Stroke";
+    stroke-width: 2px;
+    stroke: darkblue;
+    stroke-style: center;
+    font-size: 80px;
+    color: lightblue;
+}
+```
+</CodeSnippetMD>
+</SlintProperty>
+
+### stroke-width
+
+<SlintProperty propName="stroke-width" typeName="length">
+文本轮廓的宽度。如果宽度为零，则渲染发丝线描边（1 个物理像素）。
+</SlintProperty>
+
+### stroke-style
+
+<SlintProperty propName="stroke-style" typeName="enum" enumName="TextStrokeStyle" defaultValue="outside">
+<CodeSnippetMD imagePath="/src/assets/generated/text-11.png" imageAlt="stroke-style" imageWidth="200" imageHeight="200" needsBackground="true">
+```slint "stroke-style: center;"
+Text {
+    text: "Style";
+    stroke-width: 2px;
+    stroke: #3586f4;
+    stroke-style: center;
+    font-size: 60px;
+    color: white;
+}
+```
+</CodeSnippetMD>
+</SlintProperty>
+
+### font-metrics
+
+<SlintProperty propName="font-metrics" typeName="struct" structName="FontMetrics" propertyVisibility="out">
+字体的设计度量，按元素所使用的字体像素大小缩放。
+</SlintProperty>
+
+## 无障碍
+
+默认情况下，`Text` 元素设置了以下无障碍属性：
+
+- `accessible-role: text;`
+- `accessible-label: text;`

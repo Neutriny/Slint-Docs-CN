@@ -1,6 +1,111 @@
 ---
 title: VerticalLayout
-description: ''
+description: VerticalLayout 元素 API。
 ---
+import SlintProperty from '@slint/common-files/src/components/SlintProperty.astro';
 
-待完善
+```slint
+export component Foo inherits Window {
+    width: 200px;
+    height: 100px;
+    VerticalLayout {
+        spacing: 5px;
+        Rectangle { background: red; width: 10px; }
+        Rectangle { background: blue; min-width: 10px; }
+        Rectangle { background: yellow; vertical-stretch: 1; }
+        Rectangle { background: green; vertical-stretch: 2; }
+    }
+}
+```
+
+将其子元素垂直地彼此相邻放置。
+元素的大小可以用 `width` 或 `height` 属性固定；如果没有设置，则会在遵守最小/最大尺寸以及拉伸系数的情况下由布局计算得出。
+
+## 间距属性
+
+
+### spacing
+<SlintProperty propName="spacing" typeName="length">
+布局中各元素之间的距离。
+</SlintProperty>
+
+## 内边距属性
+
+### padding
+<SlintProperty propName="padding" typeName="length">
+整个布局的内边距。该单一值应用于所有边。
+</SlintProperty>
+
+要为特定边设置不同的值，请使用以下属性：
+
+### padding-left
+<SlintProperty propName="padding-left" typeName="length" defaultValue="padding">
+默认为 `padding` 的值。
+</SlintProperty>
+
+### padding-right
+<SlintProperty propName="padding-right" typeName="length" defaultValue="padding">
+默认为 `padding` 的值。
+</SlintProperty>
+
+### padding-top
+<SlintProperty propName="padding-top" typeName="length" defaultValue="padding">
+默认为 `padding` 的值。
+</SlintProperty>
+
+### padding-bottom
+<SlintProperty propName="padding-bottom" typeName="length" defaultValue="padding">
+默认为 `padding` 的值。
+</SlintProperty>
+
+## 对齐属性
+
+
+### alignment
+<SlintProperty propName="alignment" typeName="enum" enumName="LayoutAlignment" defaultValue="stretch">
+设置沿主轴（垂直方向）的对齐方式。与 CSS Flexbox 一致。
+</SlintProperty>
+
+### cross-axis-alignment
+<SlintProperty propName="cross-axis-alignment" typeName="enum" enumName="CrossAxisAlignment">
+设置各项沿交叉轴（水平方向）的对齐方式。
+默认值为 `stretch`，即每个项填满布局的整个宽度。
+其他取值（`start`、`end`、`center`）会把每个项
+调整为其首选宽度，并限制在其最小值/最大值之内，然后将其放在
+布局内容框的左侧、右侧或居中位置。
+
+```slint
+export component Example inherits Window {
+    width: 200px;
+    height: 100px;
+    VerticalLayout {
+        cross-axis-alignment: end;
+        Rectangle { background: red; preferred-width: 30px; preferred-height: 20px; }
+        Rectangle { background: blue; preferred-width: 60px; preferred-height: 20px; }
+        Rectangle { background: green; preferred-width: 90px; preferred-height: 20px; }
+    }
+}
+```
+</SlintProperty>
+
+## 单元格元素
+`VerticalLayout` 内部的单元格元素会获得以下新属性：
+
+### cross-axis-self-alignment
+<SlintProperty propName="cross-axis-self-alignment" typeName="enum" enumName="CrossAxisAlignment" defaultValue="auto">
+覆盖容器的 `cross-axis-alignment`，仅对此元素生效。
+默认值 `auto` 表示使用容器的 `cross-axis-alignment`。
+</SlintProperty>
+
+### layout-order
+<SlintProperty propName="layout-order" typeName="int" defaultValue="0">
+控制元素的视觉顺序：它们按属性值升序排列，
+属性值相同的元素则保持其声明顺序。
+```slint no-test
+VerticalLayout {
+    Rectangle { layout-order: 2; }
+    Rectangle { layout-order: 1; }  // appears first
+}
+```
+只有视觉顺序会改变：键盘焦点仍按声明顺序移动。
+</SlintProperty>

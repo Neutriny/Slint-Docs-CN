@@ -1,0 +1,342 @@
+---
+title: "Path"
+description: "Path 元素 API。"
+---
+import SlintProperty from '@slint/common-files/src/components/SlintProperty.astro';
+
+`Path` 元素用于渲染由不同几何命令组成的通用图形。路径图形可以被填充（fill），也可以被描边（outline）。
+
+当它不属于某个布局时，若未指定宽度或高度，则其宽度或高度默认为父元素的 100%。
+
+路径可以用两种不同的方式定义：
+
+-   以字符串形式使用 SVG 路径命令
+-   在 `.slint` 标记中使用路径命令元素。
+
+几何命令中使用的坐标位于路径的假想坐标系内。
+在屏幕上渲染时，图形相对于 `x` 和 `y` 属性绘制。如果 `width`
+和 `height` 属性非零，则整个图形会被相应地缩放以适配这些边界。
+
+## 属性
+
+### fill
+<SlintProperty propName="fill" typeName="brush">
+用于填充路径图形的颜色。
+</SlintProperty>
+
+### fill-rule
+<SlintProperty propName="fill-rule" typeName="enum" enumName="FillRule" defaultValue="nonzero">
+用于绘制路径的填充规则。
+</SlintProperty>
+
+### stroke
+<SlintProperty propName="stroke" typeName="brush">
+用于绘制路径轮廓的颜色。
+</SlintProperty>
+
+### stroke-width
+<SlintProperty propName="stroke-width" typeName="length">
+轮廓的宽度。
+</SlintProperty>
+
+### stroke-line-cap
+<SlintProperty propName="stroke-line-cap" typeName="enum" enumName="LineCap" defaultValue="butt">
+路径轮廓端点的外观。
+</SlintProperty>
+
+### stroke-line-join
+<SlintProperty propName="stroke-line-join" typeName="enum" enumName="LineJoin" defaultValue="miter">
+描边路径各线段之间接合处的外观。
+</SlintProperty>
+
+### stroke-miter-limit
+<SlintProperty propName="stroke-miter-limit" typeName="float" defaultValue="4">
+当 `stroke-line-join` 设置为 `miter` 时，斜接长度与描边宽度之比的限值。
+超过该限值时，接合处会改为以斜角（bevel）渲染。
+</SlintProperty>
+
+### stroke-dash-array
+<SlintProperty propName="stroke-dash-array" typeName="[length]" defaultValue="[]">
+用于构成路径描边形状的虚线与间隔模式。
+
+该值是一个由非负长度组成的列表：第一项是虚线长度，
+第二项是间隔长度，依此类推。
+若项数为奇数，则会重复该列表以使其变为偶数。
+空列表会绘制实线轮廓。
+</SlintProperty>
+
+### stroke-dash-offset
+<SlintProperty propName="stroke-dash-offset" typeName="length">
+在路径起点处开始虚线描边时，从重复的虚线模式中进入的距离。
+</SlintProperty>
+
+### width
+<SlintProperty propName="width" typeName="length">
+若非零，路径会被缩放以适配指定的宽度。
+</SlintProperty>
+
+### height
+<SlintProperty propName="height" typeName="length">
+若非零，路径会被缩放以适配指定的高度。
+</SlintProperty>
+
+
+### fit
+<SlintProperty propName="fit" typeName="enum" enumName="ImageFit" defaultValue="contain">
+定义路径的视框（view box）如何缩放以适配元素的宽度和高度。
+如果没有定义视框，则使用隐式的边界矩形。
+</SlintProperty>
+
+### clip
+<SlintProperty propName="clip" typeName="bool" defaultValue="false">
+默认情况下，当路径定义了视框且元素渲染到视框之外时，它们仍会被渲染。
+当该属性设置为 `true` 时，渲染将在视框边界处被裁剪。
+</SlintProperty>
+
+### anti-alias
+<SlintProperty propName="anti-alias" typeName="bool" defaultValue="true">
+ 默认情况下，路径的填充和描边会以抗锯齿方式渲染，以获得最佳质量。有些 GPU
+ 在同时进行抗锯齿渲染和动画时存在性能问题。将该值设置为 `false`
+ 可能会提升帧率，代价是路径看起来不够平滑。
+</SlintProperty>
+
+## 视框属性
+
+这四个属性用于以路径坐标定义路径视口（viewport）的位置和大小。
+
+如果 `viewbox-width` 或 `viewbox-height` 小于或等于零，则视框属性会被
+忽略，转而使用所有路径元素的边界矩形来定义视口。
+
+
+### viewbox-x
+<SlintProperty propName="viewbox-x" typeName="float"/>
+
+### viewbox-y
+<SlintProperty propName="viewbox-y" typeName="float"/>
+
+### viewbox-width
+<SlintProperty propName="viewbox-width" typeName="float"/>
+
+### viewbox-height
+<SlintProperty propName="viewbox-height" typeName="float"/>
+
+## 函数
+
+### point-at(t: [float](/reference/property-types/numeric-types/#float)) -> [Point](/reference/property-types/builtin-structs/#point)
+返回路径上给定百分比位置处的点，坐标位于 Path 元素的坐标空间中。
+如果路径为空，则返回 (0, 0)。
+
+如果传入的 `t` 超出 0 到 1 的范围，它会被转换为其小数部分。
+例如：1.5 -> 0.5，2.0 -> 1.0。这使得通过将 t 从 0 动画到 N
+可以进行 N 次循环。如果 `t` 从 N 动画到 0，则会反向循环 N 次。
+
+### angle-at(t: [float](/reference/property-types/numeric-types/#float)) -> [angle](/reference/property-types/numeric-types/#angle)
+返回在给定 `t` 处，x 轴与路径切线向量之间的角度（以度为单位）。
+切线指向路径定义时的方向，因此这反映的是路径自身的形状，而不是
+对象当前的行进方向。如果路径为空，则返回 0。
+如果传入的 `t` 超出 0 到 1 的范围，则会使用其小数部分。
+
+## 使用 SVG 命令的路径
+
+SVG 是一种流行的可缩放图形文件格式，这类图形通常由路径组成。在 SVG
+中，路径使用[命令](https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/d#path_commands)组合而成，
+而这些命令以字符串形式书写。在 `.slint` 中，路径命令通过 `commands`
+属性提供。下面的示例渲染一个由圆弧和矩形组成的图形，使用 `line-to`、
+`move-to` 和 `arc` 命令：
+
+```slint
+export component Example inherits Path {
+    width: 100px;
+    height: 100px;
+    commands: "M 0 0 L 0 100 A 1 1 0 0 0 100 100 L 100 0 Z";
+    stroke: red;
+    stroke-width: 1px;
+}
+```
+
+这些命令通过一个属性提供：
+
+### Commands
+<SlintProperty propName="commands" typeName="string">
+一个包含 SVG 路径语法命令的字符串。
+
+:::note[注意]
+该属性是特殊的：你可以用任意表达式设置它，但其他表达式无法读取它。
+:::
+</SlintProperty>
+
+## 使用 SVG 路径元素的路径
+
+路径的形状也可以用类似 SVG 路径命令但采用 `.slint`
+标记语法的元素来描述。前面使用 SVG 命令的示例也可以这样写：
+
+```slint
+export component Example inherits Path {
+    width: 100px;
+    height: 100px;
+    stroke: blue;
+    stroke-width: 1px;
+
+    MoveTo {
+        x: 0;
+        y: 0;
+    }
+    LineTo {
+        x: 0;
+        y: 100;
+    }
+    ArcTo {
+        radius-x: 1;
+        radius-y: 1;
+        x: 100;
+        y: 100;
+    }
+    LineTo {
+        x: 100;
+        y: 0;
+    }
+    Close {
+    }
+}
+```
+
+注意路径元素的坐标不使用单位 —— 它们工作在可缩放路径的假想
+坐标系内。
+
+
+## `ArcTo`
+
+`ArcTo` 子元素描述椭圆的一段。圆弧从路径的当前位置绘制到由 `x` 和 `y`
+属性指定的位置。其余属性仿照 SVG 规范设计，用于调整方向
+或角度之类的视觉特征。
+
+### large-arc
+<SlintProperty propName="large-arc" typeName="bool">
+在闭合椭圆的两段圆弧中，该标志选择渲染较长的那段圆弧。如果该属性为 `false`，则改为渲染较短的圆弧。
+</SlintProperty>
+
+### radius-x
+<SlintProperty propName="radius-x" typeName="float">
+椭圆的 x 半径。
+</SlintProperty>
+
+### radius-y
+<SlintProperty propName="radius-y" typeName="float">
+椭圆的 y 半径。
+</SlintProperty>
+
+### sweep
+<SlintProperty propName="sweep" typeName="bool">
+如果该属性为 `true`，圆弧将按顺时针方向绘制；否则按逆时针方向。
+</SlintProperty>
+
+### x-rotation
+<SlintProperty propName="x-rotation" typeName="float">
+椭圆的 x 轴将按该属性的值旋转，该值以度为单位的角度指定，范围从 0 到 360。
+</SlintProperty>
+
+### x
+<SlintProperty propName="x" typeName="float">
+线条的目标 x 位置。
+</SlintProperty>
+
+### y
+<SlintProperty propName="y" typeName="float">
+线条的目标 y 位置。
+</SlintProperty>
+
+## `Close`
+
+`Close` 元素闭合当前子路径，并从当前位置到路径起点绘制一条直线。
+
+## `CubicTo`
+
+`CubicTo` 子元素描述一条从路径当前位置到由 `x` 和 `y` 属性所指定位置的
+平滑贝塞尔曲线，使用由其各自属性指定的两个控制点。
+
+### control-1-x
+<SlintProperty propName="control-1-x" typeName="float">
+曲线第一个控制点的 x 坐标。
+</SlintProperty>
+
+### control-1-y
+<SlintProperty propName="control-1-y" typeName="float">
+曲线第一个控制点的 y 坐标。
+</SlintProperty>
+
+### control-2-x
+<SlintProperty propName="control-2-x" typeName="float">
+曲线第二个控制点的 x 坐标。
+</SlintProperty>
+
+### control-2-y
+<SlintProperty propName="control-2-y" typeName="float">
+曲线第二个控制点的 y 坐标。
+</SlintProperty>
+
+### x
+<SlintProperty propName="x" typeName="float">
+曲线的目标 x 位置。
+</SlintProperty>
+
+### y
+<SlintProperty propName="y" typeName="float">
+曲线的目标 y 位置。
+</SlintProperty>
+
+## `LineTo`
+
+`LineTo` 子元素描述一条从路径当前位置到由 `x` 和 `y` 属性所指定位置的
+直线。
+
+### x
+<SlintProperty propName="x" typeName="float">
+线条的目标 x 位置。
+</SlintProperty>
+
+### y
+<SlintProperty propName="y" typeName="float">
+线条的目标 y 位置。
+</SlintProperty>
+
+## `MoveTo`
+
+`MoveTo` 子元素会闭合当前子路径（如果存在），并把当前点移动到
+由 `x` 和 `y` 属性指定的位置。后续元素（如 `LineTo`）
+会以这个新位置作为起点，因此这会开始一个新的子路径。
+
+### x
+<SlintProperty propName="x" typeName="float">
+新当前点的 x 位置。
+</SlintProperty>
+
+### y
+<SlintProperty propName="y" typeName="float">
+新当前点的 y 位置。
+</SlintProperty>
+
+## `QuadraticTo`
+
+QuadraticTo 子元素描述一条从路径当前位置到由 `x` 和 `y` 属性所指定位置的
+平滑贝塞尔曲线，使用由 `control-x` 和 `control-y` 属性指定的
+控制点。
+
+### control-x
+<SlintProperty propName="control-x" typeName="float">
+曲线控制点的 x 坐标。
+</SlintProperty>
+
+### control-y
+<SlintProperty propName="control-y" typeName="float">
+曲线控制点的 y 坐标。
+</SlintProperty>
+
+### x
+<SlintProperty propName="x" typeName="float">
+曲线的目标 x 位置。
+</SlintProperty>
+
+### y
+<SlintProperty propName="y" typeName="float">
+曲线的目标 y 位置。
+</SlintProperty>

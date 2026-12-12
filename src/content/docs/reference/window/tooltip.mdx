@@ -1,0 +1,104 @@
+---
+title: "ToolTip"
+description: "ToolTip 元素 API。"
+---
+import SlintProperty from '@slint/common-files/src/components/SlintProperty.astro';
+
+```slint playground
+import { Button } from "std-widgets.slint";
+
+export component Example inherits Window {
+    width: 280px;
+    height: 160px;
+
+    VerticalLayout {
+        alignment: center;
+
+        Button {
+            text: "Hover me";
+
+            Tooltip {
+                text: @markdown("This is a tooltip");
+            }
+        }
+    }
+}
+```
+
+在任何元素内放置一个 `Tooltip`，即可在鼠标悬停于其上时显示有用的信息。
+工具提示会在短暂延迟后出现在指针附近，并在指针离开时隐藏。
+
+设置 `text` 属性可得到简单的文本工具提示，
+或者改为添加子元素以使用自定义内容。
+
+每个元素最多只能包含一个 `Tooltip`。
+
+## 属性
+
+### text
+<SlintProperty propName="text" typeName="styled-text">
+在工具提示中显示的文本。
+使用自定义内容时不要设置此属性。
+</SlintProperty>
+
+## 自定义内容
+
+要获得更丰富的工具提示，请省略 `text`，并在单个子元素内提供你自己的布局。
+
+```slint playground
+import { Button, VerticalBox, HorizontalBox } from "std-widgets.slint";
+
+export component Example inherits Window {
+    width: 320px;
+    height: 200px;
+
+    VerticalLayout {
+        alignment: center;
+
+        Button {
+            text: "Custom tooltip";
+
+            Tooltip {
+                VerticalBox {
+                    padding: 10px;
+                    spacing: 6px;
+
+                    Text {
+                        text: "Quick Actions";
+                        font-weight: 700;
+                        color: #fff;
+                    }
+
+                    Text {
+                        text: "Open command palette and search settings.";
+                        color: #d1d5db;
+                        wrap: word-wrap;
+                    }
+
+                    HorizontalBox {
+                        spacing: 6px;
+
+                        Rectangle {
+                            border-radius: 4px;
+                            background: #374151;
+                            HorizontalBox {
+                                padding: 4px;
+                                Text { text: "Ctrl"; color: #fff; }
+                            }
+                        }
+
+                        Rectangle {
+                            border-radius: 4px;
+                            background: #374151;
+                            HorizontalBox {
+                                padding: 4px;
+                                Text { text: "K"; color: #fff; }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```

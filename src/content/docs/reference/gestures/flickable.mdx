@@ -1,0 +1,122 @@
+---
+title: "Flickable"
+description: "Flickable 元素 API。"
+---
+import SlintProperty from '@slint/common-files/src/components/SlintProperty.astro';
+import CodeSnippetMD from '@slint/common-files/src/components/CodeSnippetMD.astro';
+
+```slint playground
+export component Example inherits Window {
+    width: 270px;
+    height: 100px;
+
+    Flickable {
+        content-height: 300px;
+        Text {
+            x:0;
+            y: 150px;
+            text: "This is some text that you have to scroll to see";
+        }
+    }
+}
+```
+
+`Flickable` 是一个底层元素，是可滚动控件（例如 [ScrollView](/reference/std-widgets/views/scrollview/) 或 [ListView](/reference/std-widgets/views/listview/)）的基础。
+当 `content-width` 或 `content-height` 分别大于父元素的 `width` 或 `height` 时，该元素变为可滚动的。
+
+未设置时，`content-width` 与 `content-height` 会根据 `Flickable` 的布局子元素自动计算，
+包括通过 `for`/`if` 生成的子元素。
+`Flickable` 的最大尺寸与首选尺寸基于内容尺寸。
+
+请注意，`Flickable` 不会创建滚动条。
+你可以改用 [ScrollView](/reference/std-widgets/views/scrollview/)，或自行添加滚动条。
+
+当不属于布局时，如果未指定，其宽度或高度默认为父元素的 100%。
+
+## 指针事件交互
+
+如果 `Flickable` 的区域内包含使用 `TouchArea` 响应点击的元素（例如 `Button` 控件），
+则使用以下算法区分用户意图是滚动还是与 `TouchArea` 元素交互：
+
+1. 如果 `Flickable` 的 `interactive` 属性为 `false`，所有事件都会转发给下层的元素。
+   如果 `mouse-drag-pan-enabled` 为 `false`，只有鼠标事件会以这种方式转发，触摸事件仍然可以平移。
+2. 如果 `Flickable` 在两个方向上都无法滚动，按下不会被延迟。
+   按下事件会先发给 `Flickable` 内部的元素，然后再发给其后面的元素。
+3. 否则，`Flickable` 会暂缓每一次按下：
+   1. 100ms 后，将按下事件传递给其内部的元素。
+      不会触发滑动的移动不会重置或取消此延迟。
+   2. 如果释放在 100ms 结束之前到达，按下与释放会立即一并传递。
+   3. 如果没有 `Flickable` 内部的元素处理该按下，且它没有触发滑动，
+      则该点击会传递给 `Flickable` 的父元素，但不会传给其后面的其他元素。
+      这些父元素会同时收到按下与释放。
+4. 沿着 `Flickable` 可滚动的轴拖动超过 8 个逻辑像素（iOS 上为 10）即开始滑动。
+   如果内部已有元素收到了按下事件，则拖动必须在按下后 500ms 内开始，
+   并且该元素的按下会被取消。
+   超过 500ms 后，该元素保留按下事件，`Flickable` 不滚动。
+
+## 滚轮/滚动事件交互
+
+`Flickable` 也支持使用鼠标滚轮和触摸板滚动手势进行滚动。
+无论 `interactive` 与 `mouse-drag-pan-enabled` 属性如何，它都会滚动。
+如果 `Flickable` 能沿事件的方向滚动，该事件会被拦截。
+如果 Flickable 无法沿事件的方向滚动，该事件会被转发给父元素。
+
+## 以编程方式滚动
+
+调用 `scroll-to()` 滚动到内容中的某个位置。
+若要将 `Flickable` 内部的某个元素带入视野，请改为在该元素上调用
+[`ensure-visible()`](/reference/common/#ensure-visiblebehavior-scrollbehavior)。
+
+## 属性
+
+### interactive
+<SlintProperty propName="interactive" typeName="bool" defaultValue="true">
+<CodeSnippetMD imagePath="/src/assets/generated/flickable-1.png" imageAlt="flickable interactive" imageWidth="200" imageHeight="200">
+```slint
+Flickable {
+    interactive: false;
+}
+```
+</CodeSnippetMD>
+为 false 时，用户无法平移内容，既不能用鼠标拖动，也不能用触摸平移。
+</SlintProperty>
+
+### mouse-drag-pan-enabled
+<SlintProperty propName="mouse-drag-pan-enabled" typeName="bool" defaultValue="true">
+为 true 时，可以通过点击内容并用光标拖动来滚动内容。
+触摸屏上的平移仅受 `interactive` 影响。
+</SlintProperty>
+
+### content-width
+<SlintProperty propName="content-width" typeName="length">
+可滚动内容的总宽度。
+</SlintProperty>
+
+### content-height
+<SlintProperty propName="content-height" typeName="length">
+可滚动内容的总高度。
+</SlintProperty>
+
+### content-x
+<SlintProperty propName="content-x" typeName="length" propertyVisibility="in-out">
+可滚动内容相对于 `Flickable` 的位置。通常为负值。
+</SlintProperty>
+
+### content-y
+<SlintProperty propName="content-y" typeName="length" propertyVisibility="in-out">
+可滚动内容相对于 `Flickable` 的位置。通常为负值。
+</SlintProperty>
+
+## 回调
+
+### flicked()
+当 `content-x` 或 `content-y` 因用户操作（拖动、滚动）而改变时调用。
+
+## 函数
+
+### scroll-to(pos: [Point](/reference/property-types/builtin-structs/#point), behavior: [ScrollBehavior](/reference/property-types/builtin-enums/#scrollbehavior))
+滚动使内容的 `pos` 点位于 `Flickable` 的左上角。
+`pos` 使用内容坐标，因此在 `content-x` 与 `content-y` 通常为负值的地方它的值为正。
+例如，`scroll-to({ x: 0px, y: 100px }, ScrollBehavior.instant)` 会把 `content-y` 设为 `-100px`。
+超出可滚动范围的 `pos` 会被钳制到该范围内。
+传入 `ScrollBehavior.instant` 以直接跳转，或传入 `ScrollBehavior.smooth` 以动画过渡。

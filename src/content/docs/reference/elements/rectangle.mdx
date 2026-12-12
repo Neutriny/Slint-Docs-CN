@@ -1,0 +1,336 @@
+---
+title: Rectangle
+description: Rectangle 元素 API。
+---
+
+import SlintProperty from '@slint/common-files/src/components/SlintProperty.astro';
+import CodeSnippetMD from '@slint/common-files/src/components/CodeSnippetMD.astro';
+
+默认情况下，`Rectangle` 只是一个空项，不显示任何内容。通过设置颜色或配置边框，
+就可以在屏幕上绘制一个矩形。
+
+当不属于布局时，其宽度和高度默认为父元素的 100%。
+
+<CodeSnippetMD imagePath="/src/assets/generated/rectangle-1.png" imageAlt="rectangle example">
+```slint playground
+export component ExampleRectangle inherits Window {
+    width: 200px; height: 800px; background: transparent;
+
+    Rectangle {
+        x: 10px; y: 10px;
+        width: 180px;
+        height: 180px;
+        background: #315afd;
+    }
+
+    // Rectangle with a border
+    Rectangle {
+        x: 10px; y: 210px;
+        width: 180px;
+        height: 180px;
+        background: green;
+        border-width: 2px;
+        border-color: red;
+    }
+
+    // Transparent Rectangle with a border and a radius
+    Rectangle {
+        x: 10px; y: 410px;
+        width: 180px;
+        height: 180px;
+        border-width: 4px;
+        border-color: black;
+        border-radius: 30px;
+    }
+
+    // A radius of width/2 makes it a circle
+    Rectangle {
+        x: 10px; y: 610px;
+        width: 180px;
+        height: 180px;
+        background: yellow;
+        border-width: 2px;
+        border-color: blue;
+        border-radius: self.width/2;
+    }
+}
+```
+</CodeSnippetMD>
+
+## 属性
+
+### background
+
+<SlintProperty propName="background" typeName="brush" defaultValue="transparent">
+此 `Rectangle` 的背景画刷，填充其几何区域。
+
+没有 `background` 也没有边框时，`Rectangle` 不绘制任何内容。
+
+半透明背景会让下方的内容透出。
+
+<CodeSnippetMD imagePath="/src/assets/generated/rectangle-2.png" imageAlt="rectangle background" imageWidth="200" imageHeight="400">
+```slint
+property <brush> rainbow-gradient: @linear-gradient(40deg, rgba(255, 0, 0, 1) 0%, rgba(255, 154, 0, 1) 10%, rgba(208, 222, 33, 1) 20%,rgba(79, 220, 74, 1) 30%, rgba(63, 218, 216, 1) 40%, rgba(47, 201, 226, 1) 50%, rgba(28, 127, 238, 1) 60%, rgba(95, 21, 242, 1) 70%, rgba(186, 12, 248, 1) 80%, rgba(251, 7, 217, 1) 90%, rgba(255, 0, 0, 1) 100%);
+
+Rectangle {
+    x: 10px;
+    y: 10px;
+    width: 180px;
+    height: 180px;
+    background: #315afd;
+}
+
+
+Rectangle {
+    x: 10px;
+    y: 210px;
+    width: 180px;
+    height: 180px;
+    background: rainbow-gradient;
+}
+```
+</CodeSnippetMD>
+</SlintProperty>
+
+### border-color
+
+<SlintProperty propName="border-color" typeName="brush" defaultValue="transparent">
+<CodeSnippetMD imagePath="/src/assets/generated/rectangle-3.png" imageAlt="rectangle border-color" imageWidth="200" imageHeight="200">
+```slint
+Rectangle {
+    width: 200px;
+    height: 200px;
+    border-width: 10px;
+    border-color: lightslategray;
+}
+```
+</CodeSnippetMD>
+边框的颜色。
+:::caution[注意]
+默认的 `border-width` 为 `0px`，因此边框不可见。设置颜色后，还要确保将 `border-width` 设置为非零值。
+:::
+</SlintProperty>
+
+### border-width
+
+<SlintProperty propName="border-width" typeName="length" defaultValue="0">
+<CodeSnippetMD imagePath="/src/assets/generated/rectangle-4.png" imageAlt="rectangle border-width" imageWidth="200" imageHeight="200">
+```slint
+Rectangle {
+    width: 200px;
+    height: 200px;
+    border-width: 30px;
+    border-color: lightslategray;
+}
+```
+</CodeSnippetMD>
+边框的宽度。
+</SlintProperty>
+
+### clip
+
+<SlintProperty propName="clip" typeName="bool" defaultValue="false">
+<CodeSnippetMD imagePath="/src/assets/generated/rectangle-5.png" imageAlt="rectangle clip" imageWidth="200" imageHeight="400">
+```slint
+// clip: false; the default
+Rectangle {
+    x: 50px; y: 50px;
+    width: 150px;
+    height: 150px;
+    background: darkslategray;
+# Text {
+#     text: "clip: false";
+#     font-size: 20pt;
+#     color: white;
+# }
+    Rectangle {
+        x: -40px; y: -40px;
+        width: 100px;
+        height: 100px;
+        background: lightslategray;
+    }
+}
+
+// clip: true; Clips the children of this Rectangle
+Rectangle {
+    x: 50px; y: 250px;
+    width: 150px;
+    height: 150px;
+    background: darkslategray;
+    clip: true;
+# Text {
+#     text: "clip: true";
+#     font-size: 20pt;
+#     color: white;
+# }
+    Rectangle {
+        x: -40px; y: -40px;
+        width: 100px;
+        height: 100px;
+        background: lightslategray;
+    }
+}
+
+```
+</CodeSnippetMD>
+默认情况下，当子元素超出父元素的边界时，它们仍会被显示。当此属性设置为 `true` 时，此 `Rectangle` 的子元素会被裁剪，
+只显示元素边界内的内容。
+</SlintProperty>
+
+<span id="border-radius-properties"></span>
+
+## 边框圆角属性
+
+### border-radius
+
+<SlintProperty propName="border-radius" typeName="length" defaultValue="0">
+圆角半径的大小。此单一值应用于全部四个角。
+</SlintProperty>
+
+要为特定角设置不同的值，请使用以下属性：
+
+### border-top-left-radius
+
+<SlintProperty propName="border-top-left-radius" typeName="length"/>
+
+### border-top-right-radius
+
+<SlintProperty propName="border-top-right-radius" typeName="length"/>
+
+### border-bottom-left-radius
+
+<SlintProperty propName="border-bottom-left-radius" typeName="length"/>
+
+### border-bottom-right-radius
+
+<SlintProperty propName="border-bottom-right-radius" typeName="length"/>
+
+## 投影阴影
+
+使用 `drop-shadow-*` 属性为矩形的已绘制形状绘制阴影。
+填充和边框的 alpha 值决定阴影的形状和强度。
+这些语义对应 CSS 的 `filter: drop-shadow()`，并额外提供一个扩散（spread）属性。
+填充透明、边框不透明的矩形会投射出边框形状的阴影。
+偏移的阴影可以透过矩形的透明部分保持可见。
+子元素不参与阴影；没有背景或边框的矩形不投射阴影。
+Vello GPU 渲染器仅对不透明背景的阴影进行模糊。
+在该渲染器上，半透明或仅有边框的矩形的阴影渲染时没有模糊。
+
+### drop-shadow-blur
+
+<SlintProperty propName="drop-shadow-blur" typeName="length"/>
+阴影的半径，同时也描述应用于阴影的模糊程度。负值会被忽略，零表示不模糊。
+
+### drop-shadow-color
+
+<SlintProperty propName="drop-shadow-color" typeName="color"/>
+要使用的阴影基础颜色。通常该颜色是渐变的起始颜色，并渐变到透明。
+
+### drop-shadow-offset-x
+
+<SlintProperty propName="drop-shadow-offset-x" typeName="length"/>
+阴影相对于元素边框的水平距离。
+
+### drop-shadow-offset-y
+
+<SlintProperty propName="drop-shadow-offset-y" typeName="length"/>
+阴影相对于元素边框的垂直距离。
+
+### drop-shadow-spread
+
+<SlintProperty propName="drop-shadow-spread" typeName="length"/>
+在应用模糊之前，向四周扩大（正值）或收缩（负值）阴影形状。
+正值扩散还会向内加粗边框；负值扩散则使其变细。
+受 Skia、FemtoVG、Vello 和软件渲染器支持。
+Qt 后端忽略扩散。
+
+## 内阴影
+
+内阴影渲染在元素的几何区域内部（与投影阴影相反），
+呈现出向内投射阴影的效果。它们采用与投影阴影相同的参数。
+目前仅受 Skia 渲染器支持。
+
+CSS 中的等价写法是带 `inset` 关键字的 `box-shadow`：`box-shadow: inset 2px 2px 4px 1px black`
+对应 `inner-shadow-offset-x: 2px; inner-shadow-offset-y: 2px; inner-shadow-blur: 4px;
+inner-shadow-spread: 1px; inner-shadow-color: black;`。
+
+### inner-shadow-blur
+
+<SlintProperty propName="inner-shadow-blur" typeName="length"/>
+内阴影的模糊半径。
+
+### inner-shadow-color
+
+<SlintProperty propName="inner-shadow-color" typeName="color"/>
+内阴影的基础颜色。
+
+### inner-shadow-offset-x
+
+<SlintProperty propName="inner-shadow-offset-x" typeName="length"/>
+内阴影在元素内部的水平偏移。
+
+### inner-shadow-offset-y
+
+<SlintProperty propName="inner-shadow-offset-y" typeName="length"/>
+内阴影在元素内部的垂直偏移。
+
+### inner-shadow-spread
+
+<SlintProperty propName="inner-shadow-spread" typeName="length"/>
+正值扩散会沿元素内部边界加粗阴影带；负值扩散则使其变细。
+
+## 背景模糊
+
+使用 `backdrop-blur` 可以模糊矩形下方绘制的内容，使其看起来像半透明玻璃。
+为矩形设置半透明的 `background`，让模糊的背景透出来。
+模糊覆盖矩形的区域，遵循其边框圆角，对应 CSS 的 `backdrop-filter: blur()`。
+与 CSS 不同，它还会采集矩形正外侧的内容，这使其边缘看起来更自然。
+该扩延最多可达矩形边缘之外 `backdrop-blur` 值的三倍。
+与 CSS 一样，在 `opacity` 小于 1 或带有 `cache-rendering-hint` 的元素内部，
+只有该元素的内容会被模糊。
+矩形自身的 `opacity` 不会限制被模糊的内容；它会随矩形一起淡出模糊的背景。
+目前仅受 Skia 渲染器支持；其他渲染器绘制矩形时不带模糊。
+
+模糊开销很大：每次重绘该区域时，都会重新读取并过滤矩形下方的每一个像素。
+
+<CodeSnippetMD imagePath="/src/assets/generated/rectangle-6.png" imageAlt="rectangle with backdrop blur">
+```slint playground
+export component Example inherits Window {
+    width: 300px; height: 200px;
+    background: #1e2a4a;
+    Rectangle {
+        x: 30px; y: 20px; width: 110px; height: 110px;
+        border-radius: self.width / 2;
+        background: #ff6b6b;
+    }
+    Rectangle {
+        x: 170px; y: 80px; width: 100px; height: 100px;
+        border-radius: self.width / 2;
+        background: #4ecdc4;
+    }
+    Rectangle {
+        x: 130px; y: 10px; width: 60px; height: 60px;
+        border-radius: self.width / 2;
+        background: #ffd93d;
+    }
+    Rectangle {
+        x: 50px; y: 60px; width: 200px; height: 90px;
+        border-radius: 16px;
+        border-width: 1px;
+        border-color: #ffffff60;
+        background: #ffffff30;
+        backdrop-blur: 6px;
+        Text {
+            text: "Blurred glass";
+            font-size: 24px;
+            color: white;
+        }
+    }
+}
+```
+</CodeSnippetMD>
+
+### backdrop-blur
+
+<SlintProperty propName="backdrop-blur" typeName="length"/>
+应用于背景的高斯模糊的标准差。零或负值会禁用模糊。

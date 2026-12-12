@@ -1,0 +1,45 @@
+---
+title: "DropArea"
+description: "DropArea 元素 API。"
+---
+import SlintProperty from '@slint/common-files/src/components/SlintProperty.astro';
+
+使用 `DropArea` 接受来自 [DragArea](/reference/drag-and-drop/dragarea/) 的放置，或来自受支持平台上其他应用的放置。
+`can-drop` 回调在光标于该区域上方移动时运行，用来决定是否接受拖拽，
+以及执行哪种操作（copy/move/link）。
+在 `can-drop` 返回非 `none` 的操作后，当用户在区域内释放鼠标时会运行 `dropped` 回调。
+
+用法指南和完整示例见 [DragAndDrop](/guide/development/drag-and-drop/)。
+
+## 属性
+
+### enabled
+<SlintProperty propName="enabled" typeName="bool" defaultValue="true">
+设为 `false` 可阻止 `DropArea` 接受任何放置。
+</SlintProperty>
+
+### has-drag
+<SlintProperty propName="has-drag" typeName="bool" propertyVisibility="out">
+当已接受的拖拽悬停在该区域上方时为 `true`，否则为 `false`。
+可将它绑定到某个视觉属性以给用户反馈，例如背景色。
+</SlintProperty>
+
+### current-action
+<SlintProperty propName="current-action" typeName="enum" enumName="DragAction" propertyVisibility="out">
+运行时当前正在与源协商的操作：没有拖拽悬停时为 `none`，
+确定具体操作后为 `copy`/`move`/`link`。
+</SlintProperty>
+
+## 回调
+
+### can-drop(event: [DropEvent](/reference/property-types/builtin-structs/#dropevent)) -> [DragAction](/reference/property-types/builtin-enums/#dragaction)
+返回该目标希望对此拖拽执行的操作，或返回 `DragAction.none` 以拒绝。
+运行时会将该返回值钳制到源允许的集合内：源未允许的任何值都会被当作 `none`。
+参数是一个描述该拖拽的 [DropEvent](/reference/property-types/builtin-structs/#dropevent)。
+
+### dropped(event: [DropEvent](/reference/property-types/builtin-structs/#dropevent)) -> [DragAction](/reference/property-types/builtin-enums/#dragaction)
+在 `can-drop` 返回非 `none` 的操作后，当用户在该区域上方释放鼠标时调用。
+使用该回调读取 `event.data` 并应用放置。返回的
+`DragAction` 会通过 `drag-finished` 报告给源；返回 `event.proposed-action`
+可反映悬停期间协商的结果，也可返回不同的操作以在放置时刻进一步调整选择。
+运行时会将该返回值钳制到源允许的集合内。

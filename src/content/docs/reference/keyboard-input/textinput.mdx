@@ -1,6 +1,249 @@
 ---
-title: TextInput
-description: ''
+title: "TextInput"
+description: "TextInput 元素 API。"
 ---
+import SlintProperty from '@slint/common-files/src/components/SlintProperty.astro';
 
-待完善
+`TextInput` 是一个较低层的条目，用于显示文本并允许输入文本。
+你大概不应直接使用它，而应改用 [LineEdit](/reference/std-widgets/views/lineedit/) 或 [TextEdit](/reference/std-widgets/views/textedit/) 组件。
+
+当不属于布局时，其宽度和高度默认是父元素的 100%。
+
+当光标位于可见区域之外时，`TextInput` 不会自动滚动。
+确保这一点是外层控件的职责，可通过 `cursor-position-changed` 回调实现。
+
+## 示例
+
+```slint playground
+export component Example inherits Window {
+    width: 270px;
+    height: 40px;
+    Rectangle {
+        clip: true;
+
+        TextInput {
+            text: "Edit me";
+            width: max(parent.width, self.preferred-width);
+            vertical-alignment: center;
+
+            private property <length> margin: 1rem;
+            cursor-position-changed(cursor-position) => {
+                if cursor-position.x + self.x < margin {
+                    self.x = - cursor-position.x + margin;
+                } else if cursor-position.x + self.x > parent.width - margin - self.text-cursor-width {
+                    self.x = parent.width - cursor-position.x - margin - self.text-cursor-width;
+                }
+            }
+        }
+    }
+}
+```
+
+## 属性
+
+### text
+<SlintProperty propName="text" typeName="string" propertyVisibility="in-out" defaultValue="&quot;&quot;">
+渲染并由用户编辑的文本。
+</SlintProperty>
+
+### font-family
+<SlintProperty propName="font-family" typeName="string">
+用于渲染文本的所选字体族的名称。
+</SlintProperty>
+
+### font-size
+<SlintProperty propName="font-size" typeName="length">
+文本的字体大小。
+</SlintProperty>
+
+### font-italic
+<SlintProperty propName="font-italic" typeName="bool" defaultValue="false">
+字体字形是否应以斜体绘制。
+</SlintProperty>
+
+### font-weight
+<SlintProperty propName="font-weight" typeName="int">
+字体的粗细。取值范围从 100（最细）到 900（最粗）。400 是常规粗细。
+</SlintProperty>
+
+### color
+<SlintProperty propName="color" typeName="brush" defaultValue="depends on the style">
+文本的颜色。
+</SlintProperty>
+
+### selection-foreground-color
+<SlintProperty propName="selection-foreground-color" typeName="color">
+选区的前景色。
+</SlintProperty>
+
+### selection-background-color
+<SlintProperty propName="selection-background-color" typeName="color">
+选区的背景色。
+</SlintProperty>
+
+### horizontal-alignment
+<SlintProperty propName="horizontal-alignment" typeName="enum" enumName="TextHorizontalAlignment" defaultValue="start">
+文本的水平对齐方式。
+</SlintProperty>
+
+### vertical-alignment
+<SlintProperty propName="vertical-alignment" typeName="enum" enumName="TextVerticalAlignment" defaultValue="top">
+文本的垂直对齐方式。
+</SlintProperty>
+
+### wrap
+<SlintProperty propName="wrap" typeName="enum" enumName="TextWrap" defaultValue="no-wrap">
+文本输入的换行方式。仅在 `single-line` 为 false 时才有意义。
+</SlintProperty>
+
+### letter-spacing
+<SlintProperty propName="letter-spacing" typeName="length" defaultValue="0">
+字母间距用于改变字形之间的间距。正值增大间距，负值减小距离。
+</SlintProperty>
+
+### line-height-factor
+<SlintProperty propName="line-height-factor" typeName="float" defaultValue="1">
+行高，以无单位系数（或百分比：`150%` 等于 `1.5`）表示，应用于
+字体的自然行高（上伸部 + 下伸部 + 行间距）。默认值 `1` 保持
+自然行高；更大的值使行之间更加分散，更小的值使它们靠拢，
+而 `0` 会将它们折叠在一起。负值或非数值的行为与 `1` 相同。与 CSS 的 `line-height` 不同，
+该系数是相对于自然行高而非字体大小，并且不支持关键字或长度值。
+</SlintProperty>
+
+### page-height
+<SlintProperty propName="page-height" typeName="length">
+页面的高度，用于计算用户按下 Page Up 或 Page Down 时的滚动量。
+</SlintProperty>
+
+### text-cursor-width
+<SlintProperty propName="text-cursor-width" typeName="length" defaultValue="provided at run-time by the selected widget style">
+文本光标的宽度。
+</SlintProperty>
+
+### input-type
+<SlintProperty propName="input-type" typeName="enum" enumName="InputType" defaultValue="text">
+ 用它来配置 `TextInput` 以编辑特殊输入，例如密码字段。
+</SlintProperty>
+
+### input-method-hints
+<SlintProperty propName="input-method-hints" typeName="struct" structName="InputMethodHints">
+针对平台输入法（例如软键盘）的提示，例如用于配置自动大写。
+输入法可能会参考这些提示，但也可能忽略它们。
+</SlintProperty>
+
+### has-focus
+<SlintProperty propName="has-focus" typeName="bool" propertyVisibility="out">
+当 `TextInput` 获得焦点时，它会将此属性设置为 `true`。只有此时它才会接收 [KeyEvent](/reference/keyboard-input/overview/)。
+</SlintProperty>
+
+### enabled
+<SlintProperty propName="enabled" typeName="bool" defaultValue="true">
+当设置为 `false` 时，`TextInput` 不会获得焦点，会忽略指针和按键事件（包括 `key-pressed` 和 `key-released`），并隐藏文本光标。
+与 `read-only` 不同，它还会阻止用户选择文本。
+</SlintProperty>
+
+### single-line
+<SlintProperty propName="single-line" typeName="bool" defaultValue="true">
+当设置为 `true` 时，无论文本中是否有换行分隔符，文本始终按单行渲染。
+</SlintProperty>
+
+### read-only
+<SlintProperty propName="read-only" typeName="bool" defaultValue="false">
+当设置为 `true` 时，通过键盘和鼠标进行文本编辑被禁用，但仍可选择文本，以及通过程序编辑文本。
+</SlintProperty>
+
+### font-metrics
+<SlintProperty propName="font-metrics" typeName="struct" structName="FontMetrics" propertyVisibility="out">
+按元素所使用的字体像素大小缩放后的字体设计度量。
+</SlintProperty>
+
+### has-selection
+<SlintProperty propName="has-selection" typeName="bool" propertyVisibility="out">
+当文本被选中时为 `true`。
+</SlintProperty>
+
+## 回调
+
+### accepted()
+当按下回车键时调用。
+
+### edited()
+当文本因用户的修改而发生变化时调用。
+
+### cursor-position-changed(position: [Point](/reference/property-types/builtin-structs/#point))
+光标被移动到了由 `Point` 参数描述的新的 (x, y) 位置。
+
+### key-pressed(event: [KeyEvent](/reference/property-types/builtin-structs/#keyevent)) -> [EventResult](/reference/property-types/builtin-enums/#eventresult)
+在按下按键时调用，参数是一个 [KeyEvent](/reference/keyboard-input/overview/) 结构体。使用此回调可以在
+`TextInput` 处理按键之前进行处理。返回 `accept` 表示你已处理该事件，或返回
+`reject` 让 `TextInput` 处理它。
+
+### key-released(event: [KeyEvent](/reference/property-types/builtin-structs/#keyevent)) -> [EventResult](/reference/property-types/builtin-enums/#eventresult)
+在释放按键时调用，参数是一个 [KeyEvent](/reference/keyboard-input/overview/) 结构体。使用此回调可以在
+`TextInput` 处理按键之前进行处理。返回 `accept` 表示你已处理该事件，或返回
+`reject` 让 `TextInput` 处理它。
+
+## 函数
+
+### set-selection-offsets(anchor: [int](/reference/property-types/numeric-types/#int), focus: [int](/reference/property-types/numeric-types/#int))
+选中两个 UTF-8 偏移量之间的文本。
+`anchor` 是选区中保持不动的端点，`focus` 是光标移动到的端点，
+因此 `focus` 可以位于 `anchor` 之前，从而向后选择。
+为两者传入相同的值可将文本光标放置在该偏移处而不选中任何内容。
+
+### select-all()
+选中所有文本。
+
+### clear-selection()
+清除选区。
+
+### cut()
+将选中的文本复制到剪贴板，并将其从可编辑区域中移除。
+
+### copy()
+将选中的文本复制到剪贴板。
+
+### paste()
+在光标位置粘贴剪贴板中的文本内容。
+
+### undo()
+撤销上一次文本操作。
+
+### redo()
+重做上一次被撤销的文本操作。
+
+### focus()
+调用此函数可使文本输入获得焦点，并使其接收后续的键盘事件。
+
+### clear-focus()
+调用此函数，如果此 `TextInput` 当前拥有焦点，则移除其键盘焦点。另请参见 [FocusHandling](/guide/development/focus/)。
+
+
+## 无障碍
+
+默认情况下，`TextInput` 元素会设置以下无障碍属性：
+
+ - `accessible-role: text-input;`
+ - `accessible-value: text;`
+ - `accessible-enabled: enabled;`
+ - `accessible-read-only: read-only; `
+
+当 `TextInput` 外围的元素自身承担
+`text-input` 或 `spinbox` 角色时，请设置 `accessible-role: none`。
+否则二者都会描述同一输入框的文本，
+导致屏幕阅读器把该文本读两遍。
+当两者都保留该角色时，编译器会给出警告。
+
+```slint
+component CustomLineEdit {
+    in-out property <string> text <=> input.text;
+
+    accessible-role: text-input;
+    accessible-value <=> root.text;
+
+    input := TextInput {
+        // The component around it describes this input
+        accessible-role: none;
+    }
+}
+```

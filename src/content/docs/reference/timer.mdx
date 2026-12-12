@@ -1,6 +1,116 @@
 ---
 title: Timer
-description: ''
+description: Timer 元素 API。
 ---
+import SlintProperty from '@slint/common-files/src/components/SlintProperty.astro';
 
-待完善
+:::note[注意]
+Timer 并不是在元素树中真实可见的元素，因此它没有 `x`、`y`、`width`、`height` 等通用属性。它也不会在布局中占用空间，并且不能拥有任何子元素，也不能被继承。
+:::
+
+此示例展示了一个每秒从 10 倒数到 0 的定时器：
+
+```slint playground
+import { Button } from "std-widgets.slint";
+export component Example inherits Window {
+    property <int> value: 10;
+    timer := Timer {
+        interval: 1s;
+        running: true;
+        triggered() => {
+            value -= 1;
+            if (value == 0) {
+                self.running = false;
+            }
+        }
+    }
+    HorizontalLayout {
+        Text { text: value; }
+        Button {
+            text: "Reset";
+            clicked() => { value = 10; timer.running = true; }
+        }
+    }
+}
+```
+
+
+
+使用 Timer 伪元素可以按给定的间隔调度一个回调。
+只有当 `running` 属性设置为 `true` 时，定时器才会运行。要停止或启动定时器，请将该属性设置为 `true` 或 `false`。
+它也可以设置为绑定表达式。
+当定时器已在运行时，如果 `interval` 属性发生变化，定时器将重新启动。
+
+:::caution[注意]
+默认情况下 `Timer` 始终处于运行状态 `running: true`。这可能导致持续的 CPU 占用和功耗，因此在不需要定时器运行时，请确保将 `running` 设置为 `false`。
+:::
+
+```slint
+property <int> count: 0;
+Timer {
+    interval: 8s; // every 8 seconds the timer will activate (tick)
+    triggered() => { // The triggered callback activates every time the timer ticks
+        if count >= 5 {
+            self.running = false; // stop the timer after 5 ticks
+        }
+        count += 1;
+    }
+}
+```
+
+## 属性
+
+### interval
+<SlintProperty propName="interval" typeName="duration">
+两次定时器触发之间的间隔。此属性为必填项。
+```slint "interval: 250ms;"
+Timer {
+    property <int> count: 0;
+    interval: 250ms;
+    triggered() => {
+        debug("count is:", count);
+        count += 1;
+    }
+}
+```
+</SlintProperty>
+
+### running
+<SlintProperty propName="running" typeName="bool" defaultValue="true">
+若定时器正在运行，则为 `true`。
+```slint "running: false; // timer is not running"
+Timer {
+    property <int> count: 0;
+    interval: 250ms;
+    running: false; // timer is not running
+    triggered() => {
+        debug("count is:", count);
+    }
+}
+```
+</SlintProperty>
+
+## 回调
+
+### triggered()
+每次定时器触发（即每个 `interval`）时调用。
+```slint {4-6}
+Timer {
+    property <int> count: 0;
+    interval: 250ms;
+    triggered() => {
+        debug("count is:", count);
+    }
+}
+```
+
+## 函数
+
+### start()
+启动定时器（等同于将 `running` 设置为 true）。
+
+### stop()
+停止定时器（等同于将 `running` 设置为 false）。
+
+### restart()
+如果定时器此前已启动，则重新启动它。

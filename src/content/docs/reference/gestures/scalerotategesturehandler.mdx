@@ -1,0 +1,99 @@
+---
+title: "ScaleRotateGestureHandler"
+description: "ScaleRotateGestureHandler 元素 API。"
+---
+import SlintProperty from '@slint/common-files/src/components/SlintProperty.astro';
+
+使用 `ScaleRotateGestureHandler` 处理捏合与旋转手势。
+识别范围限于该元素的几何区域。
+
+`ScaleRoteGestureHandler` 在所有平台上支持触摸屏，另外在 macOS 与 iOS 上还支持触摸板手势。
+
+```slint playground
+export component Example inherits Window {
+    width: 400px;
+    height: 400px;
+
+    property <float> start-scale;
+    property <angle> start-rotation;
+
+    gesture := ScaleRotateGestureHandler {
+        started => {
+            start-scale = rect.current-scale;
+            start-rotation = rect.current-rotation;
+        }
+        updated => {
+            rect.current-scale = start-scale * self.scale;
+            rect.current-rotation = start-rotation + self.rotation;
+        }
+
+        rect := Rectangle {
+            background: @radial-gradient(circle, #4488ff, #224488);
+            border-radius: 8px;
+
+            property <float> current-scale: 1.0;
+            property <angle> current-rotation: 0deg;
+            width: 200px * self.current-scale;
+            height: 200px * self.current-scale;
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+
+            Text {
+                text: "Pinch & rotate";
+                color: white;
+            }
+        }
+    }
+}
+```
+
+`scale` 属性提供相对于手势开始时刻的累计缩放系数（从 `1.0` 开始）。
+`rotation` 属性提供累计旋转角度（从 `0deg` 开始）。
+使用 `started` 回调记录初始状态，然后在 `updated` 回调中乘以 `scale` 并加上 `rotation` 来应用手势。
+
+## 属性
+
+### enabled
+<SlintProperty propName="enabled" typeName="bool" defaultValue="true">
+禁用后，`ScaleRotateGestureHandler` 不会识别任何手势，并且任何正在进行的手势都会被取消。
+</SlintProperty>
+
+### active
+<SlintProperty propName="active" typeName="bool" propertyVisibility="out">
+正在识别手势期间为 `true`，否则为 `false`。
+</SlintProperty>
+
+### scale
+<SlintProperty propName="scale" typeName="float" propertyVisibility="out">
+手势的累计缩放系数。手势开始时始终从 `1.0` 开始。
+大于 `1.0` 的值表示放大，小于 `1.0` 的值表示缩小。
+手势未激活时，该值为 `1.0`。
+</SlintProperty>
+
+### rotation
+<SlintProperty propName="rotation" typeName="angle" propertyVisibility="out">
+手势的累计旋转角度。手势开始时始终从 `0deg` 开始。
+正值表示顺时针旋转，负值表示逆时针旋转。
+手势未激活时，该值为 `0deg`。
+</SlintProperty>
+
+### center
+<SlintProperty propName="center" typeName="struct" structName="Point" propertyVisibility="out">
+手势的中心点，位于 `ScaleRotateGestureHandler` 的坐标系中。
+对于双指触摸输入，这是两指之间的中点。
+对于触摸板手势，这是鼠标光标的位置。
+</SlintProperty>
+
+## 回调
+
+### started()
+手势开始时调用。可用它记录你想要变换的初始状态。
+
+### updated()
+手势进行期间，只要 `scale`、`rotation` 或 `center` 发生变化就会调用。
+
+### ended()
+手势正常结束（手指抬起）时调用。
+
+### cancelled()
+手势被取消时调用，例如手势进行期间处理程序被禁用，或窗口失去焦点。

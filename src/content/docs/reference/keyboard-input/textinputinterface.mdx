@@ -1,6 +1,34 @@
 ---
-title: TextInputInterface
-description: ''
+title: "TextInputInterface"
+description: "TextInputInterface 命名空间。"
 ---
+import SlintProperty from '@slint/common-files/src/components/SlintProperty.astro';
 
-待完善
+```slint
+import { LineEdit } from "std-widgets.slint";
+
+component VKB {
+    Rectangle { background: yellow; }
+}
+
+export component Example inherits Window {
+    width: 200px;
+    height: 100px;
+    VerticalLayout {
+        LineEdit {}
+        FocusScope {}
+        if TextInputInterface.text-input-focused: VKB {}
+    }
+}
+```
+
+## 属性
+
+`TextInputInterface.text-input-focused` 属性可用于判断某个 `TextInput` 元素是否拥有焦点。
+如果你正在实现自己的虚拟键盘，该属性可指示虚拟键盘应当显示还是隐藏。
+
+
+### text-input-focused
+<SlintProperty propName="text-input-focused" typeName="bool">
+若某个 `TextInput` 元素拥有焦点则为 true；否则为 false。
+</SlintProperty>

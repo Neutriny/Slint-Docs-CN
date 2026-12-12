@@ -1,0 +1,143 @@
+---
+title: "StyledText"
+description: "StyledText 元素 API。"
+---
+import SlintProperty from '@slint/common-files/src/components/SlintProperty.astro';
+import CodeSnippetMD from '@slint/common-files/src/components/CodeSnippetMD.astro';
+
+`StyledText` 元素用于渲染带有各种样式和交互属性的文本，例如加粗、下划线和带颜色的片段，以及 HTTP 链接。它基于 [commonmark](https://commonmark.org/) 规范的一个子集。
+
+<CodeSnippetMD imagePath="/src/assets/generated/styled-text-1.png" imageAlt="Styled Text Example" imageWidth="200" imageHeight="200" scale="3">
+```slint
+export component Example inherits Window {
+    in property <string> value: 55;
+    width: 200px;
+    height: 200px;
+    StyledText {
+      text: @markdown("This is a piece of <u>Styled Text</u>\n"
+                      "with a red value inserted:"
+                      "<font color=\"red\">\{value}</font>");
+    }
+}
+```
+</CodeSnippetMD>
+
+
+## 特性
+
+Styled Text 支持以下特性：
+
+特性        | 实现方式
+---------------|-------
+斜体        | 内置
+删除线 | 内置
+行内代码    | 内置
+链接          | 内置
+有序和无序列表 | 内置
+下划线         | `<u>` HTML 标签
+文本颜色    |`<font color="...">` HTML 标签
+
+### 目前不支持
+
+特性          |
+-----------------|
+标题         |
+图片           |
+表格           |
+块引用     |
+下标       |
+上标     |
+水平分隔线 |
+脚注        |
+数学表达式 |
+其他 HTML 标签  |
+
+## 属性
+
+### default-color
+<SlintProperty propName="default-color" typeName="brush" defaultValue="<depends on theme>">
+文本的默认颜色，在未通过标记指定颜色时使用。
+</SlintProperty>
+
+### default-font-family
+<SlintProperty propName="default-font-family" typeName="string">
+用于渲染文本的默认字体族，在未通过标记指定字体时使用。若留空，则该值回退到所在 `Window` 的 `default-font-family`。
+</SlintProperty>
+
+### default-font-size
+<SlintProperty propName="default-font-size" typeName="length">
+用于渲染文本的默认字号，在未通过标记指定大小时使用。若未设置（或为零），则该值回退到所在 `Window` 的 `default-font-size`。
+</SlintProperty>
+
+### horizontal-alignment
+<SlintProperty propName="horizontal-alignment" typeName="enum" enumName="TextHorizontalAlignment" defaultValue="start">
+文本的水平对齐方式。
+</SlintProperty>
+
+### link-color
+<SlintProperty propName="link-color" typeName="color" defaultValue="#0000ff">
+用于渲染文本中链接的颜色。
+</SlintProperty>
+
+### max-lines
+<SlintProperty propName="max-lines" typeName="int" defaultValue="0">
+要显示的最大行数。折行后的行也计入该限制。
+小于或等于零的值不限制行数。
+</SlintProperty>
+
+### text
+<SlintProperty propName="text" typeName="styled-text" defaultValue="&quot;&quot;">
+所渲染的样式化文本，使用 CommonMark 标记并辅以额外的 HTML 标签进行样式设置。
+</SlintProperty>
+
+### vertical-alignment
+<SlintProperty propName="vertical-alignment" typeName="enum" enumName="TextVerticalAlignment" defaultValue="top">
+文本的垂直对齐方式。
+</SlintProperty>
+
+### selectable
+<SlintProperty propName="selectable" typeName="bool">
+文本是否可以用鼠标选择。
+按下并拖动可进行选择，双击选择一个单词，三击选择一个段落。
+不拖动的单击仍会跟随链接。
+按下会获取焦点，选择也会随焦点消失，与 `TextInput` 中一样，
+因此同一时刻最多只有一个元素显示鼠标选区。
+`text` 的变化会保留选区的偏移量，并将其钳制到新文本范围内。
+</SlintProperty>
+
+### selection-background-color
+<SlintProperty propName="selection-background-color" typeName="color" defaultValue="depends on the style">
+选区的背景颜色。
+</SlintProperty>
+
+### selection-foreground-color
+<SlintProperty propName="selection-foreground-color" typeName="color" defaultValue="depends on the style">
+选区的前景颜色。
+</SlintProperty>
+
+### has-selection
+<SlintProperty propName="has-selection" typeName="bool" propertyVisibility="out">
+当有文本被选中时为 `true`。
+</SlintProperty>
+
+## 回调
+
+### link-clicked(link: [string](/reference/property-types/strings/#string))
+当文本中的链接被点击时调用的回调。参数以字符串形式包含被点击的链接。
+
+## 函数
+
+### set-selection-offsets(anchor: [int](/reference/property-types/numeric-types/#int), focus: [int](/reference/property-types/numeric-types/#int))
+选择两个 UTF-8 字节偏移量之间的文本。
+`anchor` 是选区中保持不动的一端，`focus` 是光标移动到的一端，
+因此 `focus` 可以位于 `anchor` 之前，从而实现反向选择。
+为两者传入相同的值可清除选区。
+
+### select-all()
+选择所有文本。
+
+### clear-selection()
+清除选区。
+
+### copy()
+将选中的文本复制到剪贴板。

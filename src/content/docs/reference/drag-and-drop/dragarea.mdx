@@ -1,0 +1,82 @@
+---
+title: "DragArea"
+description: "DragArea 元素 API。"
+---
+import SlintProperty from '@slint/common-files/src/components/SlintProperty.astro';
+
+使用 `DragArea` 可以让界面中的任意部分可拖拽。
+当用户在区域内按下鼠标并移动超过一个小阈值时，拖拽开始，
+绑定到 `data` 的值就成为传递给 [DropArea](/reference/drag-and-drop/droparea/) 的拖拽负载。
+点击不会开始拖拽，因此像 [TouchArea](/reference/gestures/toucharea/) 这样的子元素仍可交互。
+
+负载是一个 `data-transfer` 值，它抽象了各平台支持的文件类型传输机制。
+`data-transfer` 值在 Slint 代码中是不透明的：
+通过宿主语言实现的回调来构造和读取它们。
+
+源通过 `allow-copy`、`allow-move` 和 `allow-link` 声明它允许的操作。
+至少要有一个设为 true；不允许任何操作的 `DragArea` 永远不会开始拖拽。
+未按下修饰键时，建议的操作是 move、copy、link 中第一个被允许的操作；
+修饰键会请求特定操作（Ctrl -> copy，Shift -> move，Ctrl+Shift -> link）。
+目标在其 `can-drop` 回调中从该集合里挑选最终操作。放置完成后
+（或拖拽被取消后），会触发 `drag-finished(action)`，以便“移动”源可以删除原始数据。
+
+用法指南和完整示例见 [DragAndDrop](/guide/development/drag-and-drop/)。
+
+## 属性
+
+### enabled
+<SlintProperty propName="enabled" typeName="bool" defaultValue="true">
+设为 `false` 可阻止 `DragArea` 开始拖拽。
+事件仍会到达子元素。
+</SlintProperty>
+
+### data
+<SlintProperty propName="data" typeName="data-transfer">
+发生放置时传输给 [DropArea](/reference/drag-and-drop/droparea/) 的负载。
+</SlintProperty>
+
+### drag-image
+<SlintProperty propName="drag-image" typeName="image">
+拖拽进行期间在光标下方绘制的位图。
+未设置时（默认为空图像），不会绘制任何覆盖层。
+</SlintProperty>
+
+### drag-image-offset-x
+<SlintProperty propName="drag-image-offset-x" typeName="int">
+`drag-image` 内部与光标对齐的水平热点，以图像像素坐标表示。
+`0` 表示让图像的左边缘位于光标处；遵循 HTML5 的 `setDragImage(image, x, y)` 约定。
+</SlintProperty>
+
+### drag-image-offset-y
+<SlintProperty propName="drag-image-offset-y" typeName="int">
+`drag-image` 内部与光标对齐的垂直热点，以图像像素坐标表示。
+`0` 表示让图像的上边缘位于光标处。
+</SlintProperty>
+
+### allow-copy
+<SlintProperty propName="allow-copy" typeName="bool">
+源是否允许放置在复制数据。源保留数据。
+</SlintProperty>
+
+### allow-move
+<SlintProperty propName="allow-move" typeName="bool">
+源是否允许放置在移动数据。当操作为 `move` 时，源应在
+`drag-finished` 回调中从模型中移除原始数据。
+</SlintProperty>
+
+### allow-link
+<SlintProperty propName="allow-link" typeName="bool">
+源是否允许放置链接到数据。双方都不会放弃所有权。
+</SlintProperty>
+
+### dragging
+<SlintProperty propName="dragging" typeName="bool" propertyVisibility="out">
+一旦按下越过拖拽阈值且拖拽正在进行即为 `true`，
+一旦放置完成或拖拽被取消即为 `false`。
+</SlintProperty>
+
+## 回调
+
+### drag-finished(action: [DragAction](/reference/property-types/builtin-enums/#dragaction))
+在拖拽结束时触发：放置成功时为所选操作，如果拖拽被取消则为
+`DragAction.none`。

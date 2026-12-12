@@ -1,0 +1,233 @@
+---
+title: "Window"
+description: "Window 元素 API。"
+---
+import SlintProperty from '@slint/common-files/src/components/SlintProperty.astro';
+
+`Window` 是屏幕上可见元素树的根。
+
+`Window` 的几何尺寸会受其布局约束限制：设置 `width` 会得到固定宽度，
+窗口管理器会遵守 `min-width` 和 `max-width`，因此窗口无法被放大
+或缩小超出该范围。初始宽度可通过 `preferred-width` 属性控制。`Window` 的高度同理。
+
+使用 [MenuBar](/reference/window/window/#menubar) 元素为窗口声明菜单栏。
+
+## 属性
+
+### width
+<SlintProperty propName="width" typeName="length" propertyVisibility="in-out">
+窗口的宽度。
+</SlintProperty>
+
+### height
+<SlintProperty propName="height" typeName="length" propertyVisibility="in-out">
+窗口的高度。
+</SlintProperty>
+
+### always-on-top
+<SlintProperty propName="always-on-top" typeName="bool" defaultValue="false">
+在支持该功能的窗口管理器上，窗口是否应置于所有其他窗口之上。
+</SlintProperty>
+
+### full-screen
+<SlintProperty propName="full-screen" typeName="bool" propertyVisibility="in-out" defaultValue="true if 'SLINT_FULLSCREEN' environment variable is set, otherwise false">
+是否以全屏模式显示窗口。在全屏模式下，窗口会占据整个屏幕，不可调整大小，也不显示标题栏。
+</SlintProperty>
+
+### minimized
+<SlintProperty propName="minimized" typeName="bool" propertyVisibility="in-out">
+窗口是否已最小化。将其设为 true 会最小化窗口。
+</SlintProperty>
+
+### maximized
+<SlintProperty propName="maximized" typeName="bool" propertyVisibility="in-out">
+窗口是否已最大化。将其设为 true 会最大化窗口。
+</SlintProperty>
+
+### background
+<SlintProperty propName="background" typeName="brush" defaultValue="depends on the style">
+`Window` 的背景画刷。它最先被绘制，覆盖整个窗口。
+</SlintProperty>
+
+### default-font-family
+<SlintProperty propName="default-font-family" typeName="string">
+在此窗口内未设置 `font-family` 属性的文本元素所用的默认字体族。
+</SlintProperty>
+
+### default-font-size
+<SlintProperty propName="default-font-size" typeName="length" defaultValue="0">
+在此窗口内未设置 `font-size` 属性的文本元素所用的默认字号。该属性的值也是相对字号的基准。
+</SlintProperty>
+
+### default-font-weight
+<SlintProperty propName="default-font-weight" typeName="int">
+在此窗口内未设置 `font-weight` 属性的文本元素所用的默认字重。取值范围为 100（最细）到 900（最粗）。400 为常规字重。预定义常量请使用 [FontWeight](/reference/global-namespaces/font-weight/) 命名空间。
+</SlintProperty>
+
+### icon
+<SlintProperty propName="icon" typeName="image">
+在支持该功能的窗口管理器上，显示在标题栏或任务栏中的窗口图标。
+</SlintProperty>
+
+### no-frame
+<SlintProperty propName="no-frame" typeName="bool" defaultValue="false">
+窗口是否应无边框/无框。
+</SlintProperty>
+
+### resize-border-width
+<SlintProperty propName="resize-border-width" typeName="length" defaultValue="0">
+    :::caution[注意]
+    此属性目前仅适用于 `winit`。
+    :::
+    无边框/无框窗口中用于调整大小的边框尺寸。
+</SlintProperty>
+
+### title
+<SlintProperty propName="title" typeName="string" defaultValue="the name of the running program">
+显示在标题栏中的窗口标题。
+</SlintProperty>
+
+### safe-area-insets
+<SlintProperty propName="safe-area-insets" typeName="struct" structName="Edges" propertyVisibility="out">
+某些设备（例如手机）允许程序与系统 UI 重叠。示例包括 iPhone 的刘海、macOS 中内容延伸至标题栏之上的窗口上的窗口按钮，以及 Android 的系统栏。此属性暴露窗口边缘可用于绘制但不应该放置交互元素的空间量。在大多数设备上，各边均为 0。
+</SlintProperty>
+
+### virtual-keyboard-position
+<SlintProperty propName="virtual-keyboard-position" typeName="struct" structName="Point" propertyVisibility="out">
+在移动设备上，虚拟键盘（又称软键盘或屏幕键盘）显示在应用程序之上。当此类键盘显示时，此属性表示其覆盖矩形左上角边界在窗口坐标系中的位置。
+</SlintProperty>
+
+### virtual-keyboard-size
+<SlintProperty propName="virtual-keyboard-size" typeName="struct" structName="Size" propertyVisibility="out">
+在移动设备上，虚拟键盘（又称软键盘或屏幕键盘）显示在应用程序之上。当此类键盘显示时，此属性表示其覆盖矩形在窗口坐标系中的宽度和高度。
+</SlintProperty>
+
+## 函数
+
+### close() -> [bool](/reference/property-types/numeric-types/#bool)
+请求关闭窗口。
+这会调用应用程序在窗口上设置的关闭请求处理器，
+该处理器可以取消关闭。
+如果应用程序接受了关闭请求，则返回 `true`；否则返回 false。
+如果对子 `Window` 元素调用，则返回 `false`，因为子窗口无法独立关闭。
+
+### hide()
+隐藏此窗口。这也会释放对窗口的强引用，因此如果这是
+最后一个引用，事件循环将退出。
+
+## `MenuBar`
+
+在 [Window](/reference/window/window/) 中使用 `MenuBar` 元素来声明菜单栏的结构，包括实际的
+菜单和子菜单。
+
+:::note[注意]
+一个 `Window` 中只能有一个 `MenuBar` 元素，且它不能位于 `for` 或 `if` 中。
+:::
+
+`MenuBar` 没有属性，但它必须包含 [Menu](/reference/window/contextmenuarea/#menu) 作为子元素，这些子元素代表菜单栏中的顶层条目。
+
+视平台而定，菜单栏可能是原生的，也可能由 Slint 渲染。
+这意味着，例如在 macOS 上，菜单栏会位于屏幕顶部。
+[Window](/reference/window/window/) 的 `width` 和 `height` 属性定义的是客户区（不含菜单栏）。
+`Window` 子元素的 `x` 和 `y` 属性同样相对于客户区。
+
+### 示例
+
+```slint
+export component Example inherits Window {
+    MenuBar {
+        Menu {
+            title: @tr("File");
+            MenuItem {
+                title: @tr("New");
+                activated => { file-new(); }
+                shortcut: @keys(Control + N);
+            }
+            MenuItem {
+                title: @tr("Open");
+                activated => { file-open(); }
+                shortcut: @keys(Control + O);
+            }
+        }
+        Menu {
+            title: @tr("Edit");
+            MenuItem {
+                title: @tr("Copy");
+            }
+            MenuItem {
+                title: @tr("Paste");
+            }
+            MenuSeparator {}
+            Menu {
+                title: @tr("Find");
+                MenuItem {
+                    title: @tr("Find in document...");
+                }
+                MenuItem {
+                    title: @tr("Find Next");
+                }
+                MenuItem {
+                    title: @tr("Find Previous");
+                }
+            }
+        }
+    }
+
+    callback file-new();
+    callback file-open();
+
+    // ... actual window content goes here
+}
+```
+
+### macOS 应用程序菜单
+
+在 macOS 上，菜单栏中的第一个菜单是应用程序菜单，macOS 会以应用程序的名称作为其标题。
+默认情况下，它包含标题为英文的 "About"、"Services"、"Hide"、"Hide Others"、"Show All" 和 "Quit" 项。
+
+要提供自己的、已翻译的项，可使用 [MenuItemRole](/reference/property-types/builtin-enums/#menuitemrole) 值设置 `MenuItem` 的 `role` 属性。
+在 macOS 上，Slint 会把这些项移入应用程序菜单。
+在其他平台上，"About"、"Settings" 和 "Quit" 项会留在你声明它们的位置，
+而具有仅限 macOS 的 role 的项会被隐藏。
+在 macOS 上，当 Slint 在窗口内渲染菜单栏时（例如使用 Qt 后端），情况同样如此。
+
+```slint
+export component Example inherits Window {
+    MenuBar {
+        Menu {
+            title: @tr("File");
+            MenuItem {
+                title: @tr("Settings…");
+                role: preferences;
+                activated => { show-settings(); }
+            }
+            MenuItem {
+                title: @tr("Hide Example");
+                role: hide;
+            }
+            MenuItem {
+                title: @tr("Quit");
+                role: quit;
+                activated => { quit-requested(); }
+            }
+        }
+        Menu {
+            title: @tr("Help");
+            MenuItem {
+                title: @tr("About Example");
+                role: about;
+                activated => { show-about(); }
+            }
+        }
+    }
+
+    callback show-settings();
+    callback show-about();
+    callback quit-requested();
+}
+```
+
+### visible
+<SlintProperty propName="visible" typeName="bool" defaultValue="true">
+此菜单栏是否应可见。如果菜单栏不可见，菜单栏将不占用任何空间，但快捷键仍然有效。
+</SlintProperty>

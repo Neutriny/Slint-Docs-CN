@@ -1,6 +1,228 @@
 ---
 title: FlexboxLayout
-description: ''
+description: FlexboxLayout 元素 API。
 ---
+import SlintProperty from '@slint/common-files/src/components/SlintProperty.astro';
+import CodeSnippetMD from '@slint/common-files/src/components/CodeSnippetMD.astro';
 
-待完善
+`FlexboxLayout` 是一种弹性盒子布局，它把子元素按行或按列排列，并支持自动换行。
+它实现了类似 CSS Flexbox 的布局模型，适合构建灵活、响应式的用户界面。
+
+当各项需要换行时使用 `FlexboxLayout`：放不下的项会继续排到下一行。
+这也是 `flex-wrap` 默认值为 `wrap`（与 CSS 不同）的原因。
+如果只需要单行或单列，请改用更简单、更快的
+[HorizontalLayout](/reference/layouts/horizontallayout/) 或 [VerticalLayout](/reference/layouts/verticallayout/)，
+除非你需要一个在运行时变化的 `flex-direction`，
+或者需要反向排列的方向（`row-reverse` / `column-reverse`）。
+
+
+<CodeSnippetMD imagePath="/src/assets/generated/flexbox-layout-1.png" imageAlt="flexboxlayout example with row direction" imageWidth="300" imageHeight="150">
+```slint playground
+// This example demonstrates FlexboxLayout with row direction (default)
+export component Foo inherits Window {
+    width: 300px;
+    height: 150px;
+    FlexboxLayout {
+        spacing: 8px;
+        padding: 8px;
+        flex-direction: row;
+        Rectangle { background: red; width: 60px; height: 50px; }
+        Rectangle { background: blue; width: 60px; height: 50px; }
+        Rectangle { background: yellow; width: 60px; height: 50px; }
+        Rectangle { background: green; width: 60px; height: 50px; }
+        Rectangle { background: purple; width: 60px; height: 50px; }
+    }
+}
+```
+</CodeSnippetMD>
+
+
+<CodeSnippetMD imagePath="/src/assets/generated/flexbox-layout-2.png" imageAlt="flexboxlayout example with column direction" imageWidth="200" imageHeight="300">
+```slint playground
+// This example demonstrates FlexboxLayout with column direction
+export component Foo inherits Window {
+    width: 200px;
+    height: 300px;
+    FlexboxLayout {
+        spacing: 8px;
+        padding: 8px;
+        flex-direction: column;
+        Rectangle { background: red; width: 50px; height: 60px; }
+        Rectangle { background: blue; width: 50px; height: 60px; }
+        Rectangle { background: yellow; width: 50px; height: 60px; }
+        Rectangle { background: green; width: 50px; height: 60px; }
+        Rectangle { background: purple; width: 50px; height: 60px; }
+    }
+}
+```
+</CodeSnippetMD>
+
+## 概览
+
+在行方向上，各项从左到右排列。当超出可用宽度时，各项会自动换行到下一行。在列方向上，各项从上到下排列，当超出可用高度时会换行到下一列。
+
+一个会换行的列方向容器，只有在它的 `height` 被设置为纯长度值（例如 `height: 200px`）时，
+才会报告其所有列的总宽度。
+`phx` 和 `rem` 不算数，因为它们取决于窗口的缩放系数和默认字体大小，
+而这些只有在运行时才能得知。
+请在容器上、它所继承的组件上，或使用该容器的地方设置高度。
+若高度由父布局分配、是百分比或是一个表达式，则该容器报告的只是单列的宽度，
+这与高度为自动的 CSS 列向 flex 容器的行为一致。
+在别处使用的组件，其根节点上设置的高度对内部元素不算数，
+因为每次使用都可能覆盖它：请改为在容器上设置高度。
+`wrap` 的列容器永远不会换行出比自身宽度更宽的列：
+内容会向下溢出，就像给了换行 `Text` 太小的高度一样。
+`wrap-reverse` 的容器仍会换行，因为它的行锚定在相反的一侧。
+若要在不设置高度的情况下换行，请给容器更多宽度，
+例如使用 `horizontal-stretch` 或 `min-width`：这样它会换行到它实际获得的任何宽度中。
+
+## 间距属性
+
+
+### spacing
+<SlintProperty propName="spacing" typeName="length">
+布局中各元素之间的距离。CSS Flexbox 通常称之为 “gap”，但 Slint 为与其他布局类型保持一致而使用 “spacing”。
+该单一值会同时作为各项之间的水平间距和垂直间距。
+</SlintProperty>
+
+要为特定方向设置不同的值，请使用以下属性：
+
+
+### spacing-horizontal
+<SlintProperty propName="spacing-horizontal" typeName="length" defaultValue="spacing">
+布局中各项之间的水平距离。CSS Flexbox 称之为 “column-gap”。
+默认为 `spacing` 的值。
+</SlintProperty>
+
+### spacing-vertical
+<SlintProperty propName="spacing-vertical" typeName="length" defaultValue="spacing">
+布局中各项之间的垂直距离。CSS Flexbox 称之为 “row-gap”。
+默认为 `spacing` 的值。
+</SlintProperty>
+
+## 内边距属性
+
+### padding
+<SlintProperty propName="padding" typeName="length">
+整个布局周围的内边距。该单一值应用于所有边。
+</SlintProperty>
+
+要为特定边设置不同的值，请使用以下属性：
+
+### padding-left
+<SlintProperty propName="padding-left" typeName="length" defaultValue="padding">
+默认为 `padding` 的值。
+</SlintProperty>
+
+### padding-right
+<SlintProperty propName="padding-right" typeName="length" defaultValue="padding">
+默认为 `padding` 的值。
+</SlintProperty>
+
+### padding-top
+<SlintProperty propName="padding-top" typeName="length" defaultValue="padding">
+默认为 `padding` 的值。
+</SlintProperty>
+
+### padding-bottom
+<SlintProperty propName="padding-bottom" typeName="length" defaultValue="padding">
+默认为 `padding` 的值。
+</SlintProperty>
+
+## 对齐属性
+
+
+### alignment
+<SlintProperty propName="alignment" typeName="enum" enumName="LayoutAlignment" defaultValue="start">
+设置各项沿主轴的对齐方式。CSS Flexbox 称之为 “justify-content”。
+使用 `stretch` 时，各项会沿主轴增长以填满每一行，
+增长量按其 `horizontal-stretch`（行方向）或 `vertical-stretch`（列方向）系数加权。
+当所有系数都为 0 时，剩余空间会被平均分配。
+可用 `max-width`/`max-height` 限制某项的增长；
+受限制的项无法占据的空间会留空在该行的末尾。
+CSS Flexbox 则是通过每项的 `flex-grow` 来表达这一点。
+</SlintProperty>
+
+## 方向属性
+
+
+### flex-direction
+<SlintProperty propName="flex-direction" typeName="enum" enumName="FlexboxLayoutDirection" defaultValue="row">
+各项排列的主要方向。设为 `row` 表示水平从左到右排列各项（默认值），设为 `column` 表示垂直从上到下排列各项。
+它还支持 `row-reverse` 和 `column-reverse`，用于反转排列流向：`row-reverse` 从右到左排列各项（从右边缘开始），`column-reverse` 从下到上排列各项（从下边缘开始）。
+</SlintProperty>
+
+### cross-axis-line-alignment
+<SlintProperty propName="cross-axis-line-alignment" typeName="enum" enumName="LayoutAlignment" defaultValue="stretch">
+设置各条 flex 线沿交叉轴的分布方式。CSS Flexbox 称之为 “align-content”；
+这里的名称与 `cross-axis-alignment` 相配，后者负责在某一条线内对齐各项。
+默认值为 `stretch`。
+</SlintProperty>
+
+### cross-axis-alignment
+<SlintProperty propName="cross-axis-alignment" typeName="enum" enumName="CrossAxisAlignment">
+设置各个项在每条 flex 线内沿交叉轴的对齐方式。
+CSS Flexbox 称之为 “align-items”。默认值为 `stretch`。
+</SlintProperty>
+
+### flex-wrap
+<SlintProperty propName="flex-wrap" typeName="enum" enumName="FlexboxLayoutWrap" defaultValue="wrap">
+控制当 flex 各项在容器中放不下时是否换行到多行。
+默认值为 `wrap`，这与 CSS 中的 `nowrap` 不同。
+</SlintProperty>
+
+## 单元格元素
+`FlexboxLayout` 内部的单元格元素会获得以下新属性：
+
+### cross-axis-self-alignment
+<SlintProperty propName="cross-axis-self-alignment" typeName="enum" enumName="CrossAxisAlignment" defaultValue="auto">
+覆盖容器的 `cross-axis-alignment`，仅对此元素生效。CSS Flexbox 称之为 “align-self”。
+默认值 `auto` 表示使用容器的 `cross-axis-alignment`。
+</SlintProperty>
+
+### layout-order
+<SlintProperty propName="layout-order" typeName="int" defaultValue="0">
+控制各项的视觉顺序，类似于 CSS 的 `order` 属性：
+各项按属性值升序排列，属性值相同的项
+则保持其声明顺序。
+```slint no-test
+FlexboxLayout {
+    Rectangle { layout-order: 2; }
+    Rectangle { layout-order: 1; }  // appears first
+}
+```
+只有视觉顺序会改变：键盘焦点仍按声明顺序移动。
+</SlintProperty>
+
+## CSS 对应关系
+
+容器属性与 CSS Flexbox 的对应关系如下：
+
+| CSS               | Slint                                                     |
+| ----------------- | --------------------------------------------------------- |
+| `flex-direction`  | `flex-direction`                                          |
+| `flex-wrap`       | `flex-wrap`，但默认值为 `wrap`（CSS 为 `nowrap`）         |
+| `justify-content` | `alignment`                                               |
+| `align-items`     | `cross-axis-alignment`                                    |
+| `align-content`   | `cross-axis-line-alignment`                               |
+| `gap`             | `spacing`                                                 |
+| `column-gap`      | `spacing-horizontal`                                      |
+| `row-gap`         | `spacing-vertical`                                        |
+| `padding`         | `padding`、`padding-left` / `-right` / `-top` / `-bottom` |
+
+CSS 中逐项的 flexbox 属性则用其他布局已经在用的属性来表达：
+
+| CSS           | Slint                                                          |
+| ------------- | -------------------------------------------------------------- |
+| `flex-grow`   | 容器上的 `alignment: stretch`，逐项按 `horizontal-stretch` / `vertical-stretch` 加权；`max-width` / `max-height` 可限制增长（受限制的项无法占据的空间会留空） |
+| `flex-shrink` | 无需额外选择：每一项都会按其首选尺寸的比例收缩；`min-width` / `min-height` 可拒绝收缩 |
+| `flex-basis`  | `preferred-width`（行方向）/ `preferred-height`（列方向）      |
+| `align-self`  | `cross-axis-self-alignment`                                    |
+
+## 布局行为
+
+FlexboxLayout 的布局算法完全由 <a href="https://github.com/DioxusLabs/taffy">taffy</a> 实现。
+
+你可以从以下资料进一步了解 CSS Flexbox 规范
+- <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Flexible_box_layout/Basic_concepts">Mozilla 开发者网站</a>
+- <a href="https://css-tricks.com/snippets/css/a-guide-to-flexbox/">CSS Tricks 的 A Complete Guide To Flexbox</a>。这是一份详细的指南，配有插图，并对各种 Flexbox 属性的作用方式做了全面的文字说明。

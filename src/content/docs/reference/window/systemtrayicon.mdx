@@ -1,0 +1,200 @@
+---
+title: "SystemTrayIcon"
+description: "SystemTrayIcon 元素 API。"
+---
+import SlintProperty from '@slint/common-files/src/components/SlintProperty.astro';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+使用 `SystemTrayIcon` 元素可以向桌面的系统托盘（依平台不同，也称为通知区域、状态区域或菜单栏附加项）添加图标和菜单。
+
+`SystemTrayIcon` 是顶层组件：应通过 `inherits SystemTrayIcon` 派生你自己的组件，
+而不是将其放在 [Window](/reference/window/window/) 内部。
+`SystemTrayIcon` 组件没有自己的窗口 —— 图标位于托盘中，它呈现的唯一 UI
+就是菜单。
+
+```slint
+export component ExampleTray inherits SystemTrayIcon {
+    icon: @image-url("tray-icon.png");
+    tooltip: "My App";
+
+    Menu {
+        MenuItem {
+            title: "Quit";
+            activated => { quit(); }
+        }
+    }
+
+    callback quit();
+}
+```
+
+像创建任何其他 Slint 组件一样，从你的语言绑定中创建该组件；
+托盘图标会在实例创建且事件循环运行后立即出现，
+并在实例被丢弃时消失。
+
+:::note[注意]
+与 `Window` 一同导出的 `SystemTrayIcon` 不会与该窗口共享[全局单例](/reference/language/globals/) —— 每个实例都会得到自己的副本。
+你可能需要像跨多个窗口时那样，在每个实例上初始化相关的全局单例。
+:::
+
+:::note[注意]
+`SystemTrayIcon` 可以包含一个 [Menu](/reference/window/contextmenuarea/#menu) 子元素，并且该 `Menu` 不能
+位于 `for` 内。菜单本身可以使用 `if` / `for` 来动态构建其条目。
+也允许包含 [Timer](/reference/timer/) 子元素。
+:::
+
+## 属性
+
+### icon
+<SlintProperty propName="icon" typeName="image">
+显示在系统托盘中的图标。图像会由平台缩放到托盘图标所期望的尺寸。
+使用 `@image-url(...)` 内嵌图标资源，或绑定到由代码提供的 `image` 属性。
+只有在分配了非空图像后才会创建托盘图标。
+</SlintProperty>
+
+### tooltip
+<SlintProperty propName="tooltip" typeName="string">
+在托盘图标上悬停时显示的文本。
+通常是应用程序名称或简短的状态消息。
+</SlintProperty>
+
+### visible
+<SlintProperty propName="visible" typeName="bool" defaultValue="true">
+托盘图标是否已向操作系统注册。
+将其设为 `false` 可在不丢弃组件实例的情况下隐藏图标，再设回 `true` 即可重新显示。
+语言绑定侧的 `show()` 和 `hide()` 方法是设置此属性的便捷别名。
+</SlintProperty>
+
+### title
+<SlintProperty propName="title" typeName="string">
+托盘条目的描述性名称，与悬停工具提示相互独立。
+它实际显示的位置取决于平台：
+
+| 平台          | `title` 出现的位置                                                                               |
+| ------------- | ------------------------------------------------------------------------------------------------ |
+| Linux、\*BSD  | 供无障碍工具使用，某些桌面在列出托盘图标时（例如溢出菜单）会显示它。设置为 [StatusNotifierItem 的 `Title`](https://www.freedesktop.org/wiki/Specifications/StatusNotifierItem/StatusNotifierItem/) 属性。 |
+| macOS         | 在菜单栏中紧邻图标渲染的可见文本标签（例如电池百分比、时钟）。 |
+| Windows       | 没有可见效果；通知区域只渲染图标。                              |
+</SlintProperty>
+
+## 回调
+
+### clicked()
+当用户左键点击托盘图标本身（而非从其菜单中选择条目）时调用。
+是否会被调用取决于平台：
+
+| 平台          | 点击行为                                                                              |
+| ------------- | ------------------------------------------------------------------------------------- |
+| Linux、\*BSD  | 左键点击图标时调用。具体手势由托管托盘的桌面环境或 shell 扩展决定。 |
+| macOS         | 在未附加 `Menu`（或 `if cond : Menu { ... }` 的条件当前为 false）时左键点击会调用。当附加了非空菜单时，AppKit 会改为弹出该菜单，此时不会触发 `clicked`。 |
+| Windows       | 左键点击图标时调用。右键点击会打开菜单。                      |
+
+## 菜单
+
+子元素 `Menu` 定义用户点击或右键点击托盘图标时显示的菜单。
+其结构与 [MenuBar](/reference/window/window/#menubar) 和 `ContextMenuArea` 相同：条目使用
+`MenuItem`，子菜单使用嵌套的 `Menu` 元素，分隔符使用 `MenuSeparator`。
+这些元素上可用的属性和回调参见 [Menu](/reference/window/contextmenuarea/#menu)。
+
+菜单树是响应式的：当菜单读取的任何属性发生变化时（例如 `MenuItem` 的 `title`、
+`enabled` 或 `checked` 绑定），Slint 会重建平台菜单，使托盘
+在下次打开时反映新的状态。
+
+`SystemTrayIcon` 内 `MenuItem` 上的键盘 `shortcut` 绑定会被忽略 —— 托盘菜单
+不附加到任何聚焦窗口，因此快捷键没有可触发的对象。
+
+## 语言绑定
+
+以 `SystemTrayIcon` 为根的组件所生成的公共 API 比以 `Window` 为根的组件更小。
+构造、属性与回调访问器以及全局访问的工作方式相同。缺少的有两项：
+
+| 操作              | 以 Window 为根 | 以 SystemTrayIcon 为根 |
+| ----------------- | :-----------: | :---------------: |
+| 访问窗口          | 是            | **否**            |
+| 运行事件循环      | 是            | **否**            |
+
+`show` 和 `hide` 在两者上都存在，但在 `SystemTrayIcon` 上它们设置的是 `visible` 属性，
+平台后端会将其转换为原生托盘 API。
+可见的 `SystemTrayIcon` 与可见窗口一样会让事件循环保持存活。
+
+典型的应用会同时实例化主窗口和托盘，显示它们，然后运行事件循环。
+下面的代码片段还接入了内置的 `clicked` 回调，这样当用户隐藏了窗口后，
+左键点击托盘图标可以重新显示窗口。
+
+<Tabs syncKey="dev-language">
+<TabItem label="Rust">
+```rust
+fn main() -> Result<(), slint::PlatformError> {
+    let window = MainWindow::new()?;
+    let tray = ExampleTray::new()?;
+
+    let window_weak = window.as_weak();
+    tray.on_clicked(move || {
+        if let Some(w) = window_weak.upgrade() {
+            let _ = w.show();
+        }
+    });
+
+    window.show()?;
+    tray.show()?;
+    slint::run_event_loop()
+}
+```
+</TabItem>
+<TabItem label="C++">
+```cpp
+int main() {
+    auto window = MainWindow::create();
+    auto tray = ExampleTray::create();
+
+    auto window_weak = slint::ComponentWeakHandle(window);
+    tray->on_clicked([window_weak] {
+        if (auto w = window_weak.lock()) {
+            (*w)->show();
+        }
+    });
+
+    window->show();
+    tray->show();
+    slint::run_event_loop();
+}
+```
+</TabItem>
+<TabItem label="NodeJS">
+```js
+const window = new ui.MainWindow();
+const tray = new ui.ExampleTray();
+tray.clicked = () => window.show();
+window.show();
+tray.show();
+await slint.runEventLoop();
+```
+</TabItem>
+<TabItem label="Python">
+```python
+window = module.MainWindow()
+tray = module.ExampleTray()
+tray.clicked = lambda: window.show()
+window.show()
+tray.show()
+slint.run_event_loop()
+```
+</TabItem>
+</Tabs>
+
+仅暴露 `SystemTrayIcon` 而不暴露窗口的程序同样有效：跳过
+`MainWindow` 实例，事件循环会在托盘被隐藏（或调用了 `slint::quit_event_loop`）后退出。
+这种情况下不会创建 `WindowAdapter` —— 平台后端仍按通常方式选择，
+但不会打开任何窗口。
+
+## 平台支持
+
+| 平台          | 机制                                                  |
+| ------------- | ----------------------------------------------------- |
+| Linux、\*BSD  | D-Bus 上的 `StatusNotifierItem` / `AppIndicator`      |
+| macOS         | 菜单栏中的 `NSStatusItem`                              |
+| Windows       | Shell 通知区域图标（`Shell_NotifyIcon`）               |
+
+在 Linux 上，需要一个实现了 `StatusNotifierItem` 规范的桌面环境或 shell 扩展；
+不支持纯 X11 系统托盘。例如，GNOME 需要类似 *AppIndicator and KStatusNotifierItem Support*
+这样的扩展。

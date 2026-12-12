@@ -1,0 +1,134 @@
+---
+title: "TouchArea"
+description: "TouchArea 元素 API。"
+---
+import SlintProperty from '@slint/common-files/src/components/SlintProperty.astro';
+import CodeSnippetMD from '@slint/common-files/src/components/CodeSnippetMD.astro';
+import EventResult from '/src/content/docs/generated/reference/enums/_EventResult.md';
+import PointerEvent from '/src/content/docs/generated/reference/structs/_PointerEvent.md';
+import PointerScrollEvent from '/src/content/docs/generated/reference/structs/_PointerScrollEvent.md';
+
+使用 `TouchArea` 来控制它所覆盖的区域被触摸或用鼠标交互时发生的事情。
+
+当它不属于某个布局时，若未指定宽度或高度，则其宽度或高度默认为父元素的 100%。
+
+
+```slint playground
+export component Example inherits Window {
+    width: 200px;
+    height: 100px;
+    area := TouchArea {
+        clicked => {
+            rect2.background = #ff0;
+        }
+    }
+    Rectangle {
+        x:0;
+        width: parent.width / 2;
+        height: parent.height;
+        background: area.pressed ? blue: red;
+    }
+    rect2 := Rectangle {
+        x: parent.width / 2;
+        width: parent.width / 2;
+        height: parent.height;
+    }
+}
+```
+
+## 属性
+
+### enabled
+<SlintProperty propName="enabled" typeName="bool" defaultValue="true">
+当它被禁用时，`TouchArea` 不会识别任何触摸或鼠标事件，这些事件会被
+传递给下层元素。
+
+<CodeSnippetMD imagePath="/src/assets/generated/touch-area-1.png" imageAlt="Basic syntax" imageWidth="200" imageHeight="100" scale="2">
+```slint playground
+import { Button, CheckBox } from "std-widgets.slint";
+
+export component Example inherits Window {
+    width: 200px; height: 100px;
+
+    VerticalLayout {
+        Rectangle {
+            Button {
+                text: "Try to press me";
+            }
+            TouchArea {
+                enabled: event-blocker.checked;
+            }
+        }
+        event-blocker := CheckBox {
+            text: "Block Access";
+        }
+    }
+}
+```
+</CodeSnippetMD>
+
+:::note[注意]
+当 `TouchArea` 处于按下状态时把 `enabled` 设置为 false，则会以
+`PointerEventKind.Cancel` 调用 `pointer-event`，并且 `pressed` 和 `has-hover` 属性
+会被重置为 `false`。
+:::
+</SlintProperty>
+
+### has-hover
+<SlintProperty propName="has-hover" typeName="bool" propertyVisibility="out">
+当鼠标位于 `TouchArea` 区域上方时设置为 true。
+</SlintProperty>
+
+### mouse-cursor
+<SlintProperty propName="mouse-cursor" typeName="MouseCursor">
+当鼠标悬停在 `TouchArea` 上时使用的鼠标光标。
+</SlintProperty>
+
+### mouse-x
+<SlintProperty propName="mouse-x" typeName="length" propertyVisibility="out">
+由 `TouchArea` 设置为鼠标在其内部的位置。
+</SlintProperty>
+
+### mouse-y
+<SlintProperty propName="mouse-y" typeName="length" propertyVisibility="out">
+由 `TouchArea` 设置为鼠标在其内部的位置。
+</SlintProperty>
+
+### pressed-x
+<SlintProperty propName="pressed-x" typeName="length" propertyVisibility="out">
+由 `TouchArea` 设置为鼠标最近一次被按下时的位置。
+</SlintProperty>
+
+### pressed-y
+<SlintProperty propName="pressed-y" typeName="length" propertyVisibility="out">
+由 `TouchArea` 设置为鼠标最近一次被按下时的位置。
+</SlintProperty>
+
+### pressed
+<SlintProperty propName="pressed" typeName="bool" propertyVisibility="out">
+当鼠标在其上方被按下时，由 `TouchArea` 设置为 `true`。
+</SlintProperty>
+
+## 回调
+
+### clicked()
+在点击时调用：手指或鼠标左键在此元素上按下，然后释放。
+
+### double-clicked()
+在双击时调用。鼠标左键在此元素上于短时间内被按下并释放两次，
+或手指做出相同操作。`clicked()` 回调会在 `double-clicked()` 回调被触发之前触发。
+
+### moved()
+鼠标或手指已移动。只有在鼠标同时被按下或手指持续触摸
+显示屏时才会调用。另请参见 **pointer-event(PointerEvent)**。
+
+### pointer-event(event: [PointerEvent](/reference/property-types/builtin-structs/#pointerevent))
+<PointerEvent />
+
+### scroll-event(event: [PointerScrollEvent](/reference/property-types/builtin-structs/#pointerscrollevent)) -> [EventResult](/reference/property-types/builtin-enums/#eventresult)
+在鼠标滚轮被滚动或做出其他滚动手势时调用。
+`PointerScrollEvent` 参数包含有关在哪个方向滚动多少的信息。
+<PointerScrollEvent />
+返回的 `EventResult` 表示接受还是忽略该事件。被忽略的事件会被
+转发给父元素。
+<EventResult />

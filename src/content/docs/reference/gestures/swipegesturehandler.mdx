@@ -1,0 +1,121 @@
+---
+title: "SwipeGestureHandler"
+description: "SwipeGestureHandler 元素 API。"
+---
+import SlintProperty from '@slint/common-files/src/components/SlintProperty.astro';
+
+使用 `SwipeGestureHandler` 处理某个特定方向的滑动手势。
+识别范围限于该元素的几何区域。
+
+`SwipeGestureHandler` 可识别触摸屏滑动与鼠标拖拽。
+
+```slint playground
+export component Example inherits Window {
+    width: 270px;
+    height: 100px;
+
+    property <int> current-page: 0;
+
+    sgr := SwipeGestureHandler {
+        handle-swipe-right: current-page > 0;
+        handle-swipe-left: current-page < 5;
+        swiped => {
+            if self.current-position.x > self.pressed-position.x + self.width / 4 {
+                current-page -= 1;
+            } else if self.current-position.x < self.pressed-position.x - self.width / 4 {
+                current-page += 1;
+            }
+        }
+
+        HorizontalLayout {
+            property <length> position: - current-page * root.width;
+            animate position { duration: 200ms; easing: ease-in-out; }
+            property <length> swipe-offset;
+            x: position + swipe-offset;
+            states [
+                swiping when sgr.swiping : {
+                    swipe-offset: sgr.current-position.x - sgr.pressed-position.x;
+                    out { animate swipe-offset { duration: 200ms; easing: ease-in-out; }  }
+                }
+            ]
+
+            Rectangle { width: root.width; background: green; }
+            Rectangle { width: root.width; background: limegreen; }
+            Rectangle { width: root.width; background: yellow; }
+            Rectangle { width: root.width; background: orange; }
+            Rectangle { width: root.width; background: red; }
+            Rectangle { width: root.width; background: violet; }
+        }
+    }
+}
+```
+
+通过设置 `handle-swipe-left/right/up/down` 属性来指定你想要处理的不同滑动方向，并在 `swiped` 回调中对姿势作出响应。
+
+识别器区域内的指针按下事件会以很小的延迟转发给子元素。
+如果指针在某个已启用的滑动方向上移动超过 8 个逻辑像素，则手势被识别，事件不再转发给子元素。
+
+如果没有子元素处理点击，且该点击没有开始滑动，
+则该点击会传递给 `SwipeGestureHandler` 的父元素，行为与 [Flickable](/reference/gestures/flickable/) 相同。
+
+为让手势识别区域足够大、操作起来足够灵敏，应把 `SwipeGestureHandler` 包裹在它需要处理滑动的控件外面，
+而不是把它作为兄弟元素放在这些控件之前。
+
+:::note[已知问题]
+[#6781](https://github.com/slint-ui/slint/issues/6781)：`SwipeGestureHandler` 可能干扰其他同样识别滑动手势的控件，例如 `Slider`。
+规避方法是在与子元素交互期间禁用相关的 `handle-swipe-*` 属性，例如在
+`Slider` 的 `changed` 与 `released` 回调中处理。
+:::
+
+## 属性
+
+### enabled
+<SlintProperty propName="enabled" typeName="bool" defaultValue="true">
+禁用后，`SwipeGestureHandler` 不会识别任何手势。
+</SlintProperty>
+
+### pressed-position
+<SlintProperty propName="pressed-position" typeName="struct" structName="Point" propertyVisibility="out">
+滑动开始时指针的位置。
+</SlintProperty>
+
+### current-position
+<SlintProperty propName="current-position" typeName="struct" structName="Point" propertyVisibility="out">
+当前的指针位置。
+</SlintProperty>
+
+### swiping
+<SlintProperty propName="swiping" typeName="bool" propertyVisibility="out">
+手势被识别期间为 `true`，否则为 false。
+</SlintProperty>
+
+### 处理滑动方向的属性
+
+
+### handle-swipe-left
+<SlintProperty propName="handle-swipe-left" typeName="bool" defaultValue="false"/>
+
+### handle-swipe-right
+<SlintProperty propName="handle-swipe-right" typeName="bool" defaultValue="false"/>
+
+### handle-swipe-up
+<SlintProperty propName="handle-swipe-up" typeName="bool" defaultValue="false"/>
+
+### handle-swipe-down
+<SlintProperty propName="handle-swipe-down" typeName="bool" defaultValue="false"/>
+
+## 回调
+
+### moved()
+指针移动时调用。
+
+### swiped()
+在滑动识别器识别到滑动手势且指针被释放之后调用。
+
+### cancelled()
+当滑动被以编程方式取消，或窗口失去焦点时调用。
+
+## 函数
+
+### cancel()
+取消任何正在进行的滑动手势识别。

@@ -1,0 +1,143 @@
+---
+title: "ContextMenuArea"
+description: "ContextMenuArea 元素 API。"
+---
+import SlintProperty from '@slint/common-files/src/components/SlintProperty.astro';
+
+使用非可视的 `ContextMenuArea` 元素来声明一个用户可以显示上下文菜单的区域。
+
+如果用户在 `ContextMenuArea` 元素覆盖的区域内点击右键，
+或者在 `ContextMenuArea` 内的 `FocusScope` 获得焦点时按下键盘上的 "Menu" 键，就会显示上下文菜单。
+在 Android 上，菜单通过长按显示。
+在 `ContextMenuArea` 元素上调用 `show()` 函数可以以编程方式显示上下文菜单。
+
+`ContextMenuArea` 的子元素之一必须是 `Menu` 元素，它定义要显示的菜单。
+最多只能有一个 `Menu` 子元素，所有其他子元素必须是不同类型，并会作为常规可视子元素显示。
+通过在该 `Menu` 内放置 `MenuItem` 或 `Menu` 元素来定义菜单的结构。
+
+## 示例
+
+```slint
+export component Example {
+    ContextMenuArea {
+        Menu {
+            MenuItem {
+                title: @tr("Cut");
+                activated => { debug("Cut"); }
+            }
+            MenuItem {
+                title: @tr("Copy");
+                activated => { debug("Copy"); }
+            }
+            MenuItem {
+                title: @tr("Paste");
+                activated => { debug("Paste"); }
+            }
+            MenuSeparator {}
+            Menu {
+                title: @tr("Find");
+                MenuItem {
+                    title: @tr("Find Next");
+                }
+                MenuItem {
+                    title: @tr("Find Previous");
+                }
+            }
+        }
+    }
+}
+```
+
+## 函数
+
+### show(Point)
+
+调用此函数可以在相对于 `ContextMenuArea` 元素的给定位置以编程方式显示上下文菜单。
+
+## close()
+
+如果上下文菜单当前处于打开状态，则关闭它。
+
+### enabled
+
+<SlintProperty propName="enabled" typeName="bool" defaultValue="true">
+禁用时，不会显示 `Menu`。
+</SlintProperty>
+
+## `Menu`
+
+将 `Menu` 元素放在 [MenuBar](/reference/window/window/#menubar)、`ContextMenuArea` 中，或另一个 `Menu` 内。
+使用 `MenuItem` 子元素表示各个菜单项，使用 `Menu` 子元素创建子菜单，使用 `MenuSeparator` 创建分隔符。
+
+### title
+<SlintProperty propName="title" typeName="string" defaultValue="&quot;&quot;">
+这是菜单在菜单栏或父菜单中书写的标签。
+</SlintProperty>
+
+### enabled
+<SlintProperty propName="enabled" typeName="bool" defaultValue="true">
+禁用时，`Menu` 可以被选中但不能被激活。
+</SlintProperty>
+
+### icon
+<SlintProperty propName="icon" typeName="image">
+在父菜单中显示在标题旁的图标。
+</SlintProperty>
+
+## `MenuItem`
+
+`MenuItem` 表示单个菜单条目。它必须是 `Menu` 元素的子元素。
+
+### `MenuItem` 的属性
+
+#### title
+<SlintProperty propName="title" typeName="string" defaultValue="&quot;&quot;">
+此菜单项显示的标题。
+</SlintProperty>
+
+#### enabled
+<SlintProperty propName="enabled" typeName="bool" defaultValue="true">
+禁用时，`MenuItem` 可以被选中但不能被激活。
+</SlintProperty>
+
+#### checkable
+<SlintProperty propName="checkable" typeName="bool" defaultValue="false">
+为 true 时，`MenuItem` 可被勾选。用户激活该菜单项时，`checked` 属性的值会被切换。
+</SlintProperty>
+
+#### shortcut
+<SlintProperty propName="shortcut" typeName="keys">
+此 `MenuItem` 的键盘快捷键。
+
+此属性只能在属于 [MenuBar](/reference/window/window/#menubar) 的 `MenuItem` 中设置。
+</SlintProperty>
+
+#### checked
+<SlintProperty propName="checked" typeName="bool" propertyVisibility="in-out" defaultValue="false">
+为 true 时，会在 `MenuItem` 的标题旁显示勾选标记。
+</SlintProperty>
+
+#### icon
+<SlintProperty propName="icon" typeName="image">
+显示在标题旁的图标。
+</SlintProperty>
+
+#### role
+<SlintProperty propName="role" typeName="enum" enumName="MenuItemRole" defaultValue="none">
+此 `MenuItem` 的平台 role。
+用它把已翻译的 "About"、"Settings" 和 "Quit" 项放入 macOS 应用程序菜单。
+
+此属性只能在属于 [MenuBar](/reference/window/window/#menubar) 的 `MenuItem` 中设置。
+</SlintProperty>
+
+### `MenuItem` 的回调
+
+#### activated()
+在菜单条目被激活时调用。
+
+## `MenuSeparator`
+
+`MenuSeparator` 表示菜单中的分隔符。
+它不能有子元素，也没有属性或回调。
+位于菜单开头或结尾的 MenuSeparator 不会显示。
+连续的 `MenuSeparator` 会被合并为一个。

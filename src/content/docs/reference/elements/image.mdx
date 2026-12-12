@@ -1,0 +1,265 @@
+---
+title: Image
+description: Image 元素 API。
+---
+
+import SlintProperty from '@slint/common-files/src/components/SlintProperty.astro';
+import CodeSnippetMD from '@slint/common-files/src/components/CodeSnippetMD.astro';
+
+<CodeSnippetMD imagePath="/src/assets/generated/image-1.png" imageAlt="image example" imageWidth="300" imageHeight="200">
+```slint
+Image {
+    source: @image-url("mini-banner.png");
+}
+```
+</CodeSnippetMD>
+
+使用 `Image` 元素来显示
+[图像](/reference/property-types/images/)。
+
+## 属性
+
+### colorize
+
+<SlintProperty propName="colorize" typeName="brush">
+设置后，图像会被用作 alpha 蒙版，并以给定颜色（或渐变）绘制。
+
+<CodeSnippetMD imagePath="/src/assets/generated/image-2.png" imageAlt="image example" imageWidth="300" imageHeight="200">
+```slint
+Image {
+    source: @image-url("slint-logo-simple-dark.png");
+    colorize: darkorange;
+}
+```
+</CodeSnippetMD>
+</SlintProperty>
+
+### source
+
+<SlintProperty propName="source" typeName="image">
+要绘制的[图像](/reference/property-types/images/)，通过
+[`@image-url()`](/reference/language/expressions/#sls.expr.image.form)
+创建，或由应用程序设置：默认为无图像，不绘制任何内容。
+
+使用 `image` 的 `source.width` 和 `source.height` 属性访问其源尺寸。
+
+```slint
+export component Example inherits Window {
+    in property <image> some_image: @image-url("images/logo.png");
+
+    out property <int> image-width: some_image.width;
+    out property <int> image-height: some_image.height;
+}
+```
+</SlintProperty>
+
+### image-fit
+
+<SlintProperty propName="image-fit" typeName="enum" enumName="ImageFit" defaultValue="`contain` when the `Image` element is part of a layout, `fill` otherwise">
+<CodeSnippetMD imagePath="/src/assets/generated/image-3.png" imageAlt="image fill example" imageWidth="300" imageHeight="200">
+```slint
+Image {
+    width: 200px; height: 50px;
+    source: @image-url("mini-banner.png");
+    image-fit: fill;
+}
+```
+</CodeSnippetMD>
+
+<CodeSnippetMD imagePath="/src/assets/generated/image-4.png" imageAlt="image contain example" imageWidth="300" imageHeight="200">
+```slint
+Image {
+    width: 250px; height: 40px;
+    source: @image-url("mini-banner.png");
+    image-fit: contain;
+}
+```
+</CodeSnippetMD>
+
+<CodeSnippetMD imagePath="/src/assets/generated/image-5.png" imageAlt="image cover example" imageWidth="300" imageHeight="200">
+```slint
+Image {
+    width: 250px; height: 250px;
+    source: @image-url("mini-banner.png");
+    image-fit: cover;
+}
+```
+</CodeSnippetMD>
+
+<CodeSnippetMD imagePath="/src/assets/generated/image-6.png" imageAlt="image preserve example" imageWidth="400" imageHeight="400">
+```slint
+Image {
+    width: 400px; height: 400px;
+    source: @image-url("mini-banner.png");
+    image-fit: preserve;
+}
+```
+</CodeSnippetMD>
+</SlintProperty>
+
+### image-rendering
+
+<SlintProperty propName="image-rendering" typeName="enum" enumName="ImageRendering" defaultValue="smooth">
+<CodeSnippetMD imagePath="/src/assets/generated/image-7.png" imageAlt="image smooth example" imageWidth="300" imageHeight="300">
+```slint
+Image {
+    width: 800px;
+    source: @image-url("mini-banner.png");
+    image-rendering: smooth;
+}
+```
+</CodeSnippetMD>
+
+<CodeSnippetMD imagePath="/src/assets/generated/image-8.png" imageAlt="image pixelated example" imageWidth="300" imageHeight="300">
+```slint
+Image {
+    width: 800px;
+    source: @image-url("mini-banner.png");
+    image-rendering: pixelated;
+}
+```
+</CodeSnippetMD>
+</SlintProperty>
+
+### horizontal-alignment
+
+<SlintProperty propName="horizontal-alignment" typeName="enum" enumName="ImageHorizontalAlignment" defaultValue="center">
+图像在元素内的水平对齐方式。
+</SlintProperty>
+
+### vertical-alignment
+
+<SlintProperty propName="vertical-alignment" typeName="enum" enumName="ImageVerticalAlignment" defaultValue="center">
+图像在元素内的垂直对齐方式。
+</SlintProperty>
+
+## 图像平铺
+
+### horizontal-tiling
+
+<SlintProperty propName="horizontal-tiling" typeName="enum" enumName="ImageTiling" defaultValue="none">
+图像在水平方向上的平铺方式。
+</SlintProperty>
+
+### vertical-tiling
+
+<SlintProperty propName="vertical-tiling" typeName="enum" enumName="ImageTiling" defaultValue="none">
+<CodeSnippetMD imagePath="/src/assets/generated/image-9.png" imageAlt="image horizontal tiling repeat example" imageWidth="400" imageHeight="400">
+```slint
+Image {
+    width: 400px;
+    height: 400px;
+    source: @image-url("slint-logo.png");
+    horizontal-tiling: repeat;
+}
+```
+</CodeSnippetMD>
+
+<CodeSnippetMD imagePath="/src/assets/generated/image-10.png" imageAlt="image horizontal tiling round example" imageWidth="400" imageHeight="400">
+```slint
+Image {
+    width: 400px;
+    height: 400px;
+    source: @image-url("slint-logo.png");
+    horizontal-tiling: round;
+}
+```
+</CodeSnippetMD>
+<CodeSnippetMD imagePath="/src/assets/generated/image-11.png" imageAlt="image vertical tiling repeat example" imageWidth="400" imageHeight="400">
+```slint
+Image {
+    width: 400px;
+    height: 400px;
+    source: @image-url("slint-logo.png");
+    vertical-tiling: repeat;
+}
+```
+</CodeSnippetMD>
+
+<CodeSnippetMD imagePath="/src/assets/generated/image-12.png" imageAlt="image vertical tiling round example" imageWidth="400" imageHeight="400">
+```slint
+Image {
+    width: 400px;
+    height: 400px;
+    source: @image-url("slint-logo.png");
+    vertical-tiling: round;
+}
+```
+</CodeSnippetMD>
+
+<CodeSnippetMD imagePath="/src/assets/generated/image-13.png" imageAlt="image vertical and horizontal tiling round example" imageWidth="400" imageHeight="400">
+```slint
+Image {
+    width: 400px;
+    height: 400px;
+    source: @image-url("slint-logo.png");
+    vertical-tiling: round;
+    horizontal-tiling: round;
+}
+```
+</CodeSnippetMD>
+</SlintProperty>
+
+## 源裁剪
+
+### source-clip-x
+
+<SlintProperty propName="source-clip-x" typeName="int"/>
+
+### source-clip-y
+
+<SlintProperty propName="source-clip-y" typeName="int"/>
+
+### source-clip-width
+
+<SlintProperty propName="source-clip-width" typeName="int" defaultValue="source.width - source-clip-x"/>
+
+### source-clip-height
+
+<SlintProperty propName="source-clip-height" typeName="int" defaultValue="source.height - source-clip-y"/>
+
+这些以源图像坐标表示的属性定义了要渲染的源图像区域。
+默认情况下，整个源图像可见：
+
+## 动画图像
+
+`Image` 元素可播放动画 GIF、PNG 和 WebP 图像。
+动画按图像文件指定的次数重复，然后停留在最后一帧。
+
+在 Rust 中，要支持 GIF 和 WebP，请启用 `slint` crate 的 `image-default-formats` 特性。
+编译器为软件渲染器嵌入的图像只显示第一帧。
+在 Rust 中，Web 构建只显示第一帧。
+
+```slint
+Image {
+    source: @image-url("animation.gif");
+}
+```
+
+## 无障碍
+
+### 替代文本
+
+考虑通过设置 `accessible-label` 属性为图像提供替代文本描述：
+
+```slint
+Image {
+    width: 100px;
+    height: 100px;
+    source: @image-url("slint-logo.png");
+    accessible-label: "Slint logo";
+}
+```
+
+### 为辅助技术用户过滤掉图像
+
+默认情况下，图像的 `accessible-role` 属性设置为 `image`。
+如果你的图像纯粹是装饰性的、不传达任何信息，
+可以考虑将其从无障碍树中移除：
+
+```slint
+Image {
+    source: @image-url("mini-banner.png");
+    accessible-role: none;
+}
+```

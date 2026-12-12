@@ -1,6 +1,67 @@
 ---
 title: Platform
-description: ''
+description: Platform 命名空间。
 ---
+import SlintProperty from '@slint/common-files/src/components/SlintProperty.astro';
 
-待完善
+**Platform** 命名空间包含一些属性，用于处理平台特定的差异。
+
+## 属性
+
+### os
+<SlintProperty propName="os" typeName="enum" enumName="OperatingSystemType" propertyVisibility="out">
+该属性保存运行时检测到的操作系统类型。
+
+:::note[注意]
+在 Web 浏览器中运行时，该属性的值是在运行时通过查询 Web 浏览器的 navigator 属性计算得出的。
+:::
+
+:::note[注意]
+将来 Slint 被移植到新的操作系统时，会添加新的枚举值。
+:::
+</SlintProperty>
+
+### uses-mock-data
+<SlintProperty propName="uses-mock-data" typeName="bool" propertyVisibility="out">
+当 `.slint` 文件被单独解释、背后没有任何东西支撑时（例如用 `slint-viewer` 或编辑器预览时）为 `true`；当用户界面由宿主应用程序驱动（即你用 Rust、C++、JavaScript 或 Python 编写的业务逻辑）时为 `false`。
+
+可用它来提供占位数据以及仅在预览时出现的装饰，这些内容会从编译后的应用程序中移除。该属性是编译期常量，因此当它的值已知为 `false` 或 `true` 时，依赖它的分支会在优化中被去除。
+</SlintProperty>
+
+### style-name
+<SlintProperty propName="style-name" typeName="string" propertyVisibility="out">
+当前所选[控件样式](/reference/std-widgets/style/)的名称。部分控件样式带有深色和浅色变体后缀，例如 `fluent-light`。该属性包含不带后缀的样式名。使用 [Palette](/reference/std-widgets/globals/palette/) 的 `color-scheme` 来确定当前使用的配色方案。
+</SlintProperty>
+
+### decimal-separator
+<SlintProperty propName="decimal-separator" typeName="string" propertyVisibility="out">
+在 `float` 与 `string` 之间转换时使用的小数分隔符。
+它默认为点（`.`），并由区域设置决定。
+详情请参阅[翻译指南](/guide/development/translations/)。
+</SlintProperty>
+
+## 函数
+
+### open-url(url: [string](/reference/property-types/strings/#string)) -> [bool](/reference/property-types/numeric-types/#bool)
+在外部浏览器中打开指定的 URL。该函数会调用平台的 URL 打开机制。
+成功时返回 `true`；如果平台不支持打开 URL 或操作失败，则返回 `false`。
+
+```slint playground
+import { Button } from "std-widgets.slint";
+
+export component Example inherits Window {
+    Button {
+        text: "Open Slint Website";
+        clicked => {
+            Platform.open-url("https://slint.dev");
+        }
+    }
+}
+```
+
+### macos-bring-all-windows-to-front()
+将所有应用程序窗口置于屏幕前面。
+
+在 macOS 上，这会调用 `[NSApp arrangeInFront:]`，把每个应用程序窗口提升到窗口堆栈的顶部。在其他平台上，该函数不执行任何操作。
+
+这对应于 macOS 标准的 **Window › Bring All to Front**（窗口 › 将所有窗口置于最前）菜单项。

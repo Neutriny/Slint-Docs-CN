@@ -1,6 +1,140 @@
 ---
-title: FocusScope
-description: ''
+title: "FocusScope"
+description: "FocusScope 元素 API。"
 ---
+import SlintProperty from '@slint/common-files/src/components/SlintProperty.astro';
 
-待完善
+```slint playground
+export component Example inherits Window {
+    width: 100px;
+    height: 100px;
+    forward-focus: my-key-handler;
+    my-key-handler := FocusScope {
+        key-pressed(event) => {
+            debug(event.text);
+            if (event.modifiers.control) {
+                debug("control was pressed during this event");
+            }
+            if (event.text == Key.Escape) {
+                debug("Esc key was pressed")
+            }
+            accept
+        }
+
+        KeyBinding {
+            keys: @keys(Control + X);
+            activated => {
+                debug("Control + X pressed")
+            }
+        }
+    }
+}
+```
+
+`FocusScope` 可以使用 [KeyBinding 元素](/reference/keyboard-input/focusscope/#keybinding) 对[键盘快捷键](/reference/keyboard-input/overview/#key-bindings)做出反应，并公开用于手动处理按键事件的回调。
+请注意，`FocusScope` 只有在自身 `has-focus`，或它包围了另一个 `has-focus` 的 FocusScope 时才会处理按键事件（参见[按键事件传递](#key-event-delivery)）。
+
+[KeyEvent](/reference/keyboard-input/overview/) 有一个 text 属性，它是所输入按键的字符。
+当按下不可打印的按键时，该字符要么是控制字符，
+要么会被映射到一个私有 Unicode 字符。这些不可打印的特殊字符的映射可在 [KeyEvent](/reference/keyboard-input/overview/) 命名空间中找到。
+
+## 按键事件传递
+
+按键事件会被传递给 `has-focus` 的元素。
+
+在尝试传递 `KeyEvent` 之前，会检查是否有其他元素想要拦截该 `KeyEvent`。
+从 Window 开始、向下朝获得焦点的元素逐一访问所有元素，调用 `capture_key_pressed` 或 `capture_key_released`。
+如果其中任何一个返回 `EventResult::accept`，则按键事件处理在此处停止。如果返回 `EventResult::reject`，
+则事件传递继续。
+
+如果没有元素捕获该 `KeyEvent`，则通过调用 `key-pressed` 或 `key-released` 将 `KeyEvent` 传递给获得焦点的元素。
+如果这些回调返回 `EventResult::accept`，则事件传递结束，事件已被处理。否则（递归地）尝试
+将按键事件传递给父元素。
+
+## 属性
+
+### has-focus
+<SlintProperty propName="has-focus" typeName="bool" propertyVisibility="out">
+当元素拥有键盘焦点时为 `true`。
+</SlintProperty>
+
+### enabled
+<SlintProperty propName="enabled" typeName="bool" defaultValue="true">
+当为 false 时，FocusScope 不会接受焦点，既不能通过点击，也不能通过 Tab 焦点遍历，甚至不能通过程序方式。
+
+即使 `enabled` 被设置为 false，父 `FocusScope` 仍会收到来自子 `FocusScope` 且被拒绝的按键事件。
+</SlintProperty>
+
+### focus-on-click
+<SlintProperty propName="focus-on-click" typeName="bool" defaultValue="true">
+当为 true 时，`FocusScope` 会在被点击时使自己成为获得焦点的元素。
+
+如果 `enabled` 属性被设置为 false，则此属性无效。
+</SlintProperty>
+
+### focus-on-tab-navigation
+<SlintProperty propName="focus-on-tab-navigation" typeName="bool" defaultValue="true">
+当为 true 时，`FocusScope` 会作为 Tab 焦点遍历的一部分接受焦点。
+
+如果 `enabled` 属性被设置为 false，则此属性无效。
+</SlintProperty>
+
+## 回调
+
+### capture-key-pressed(event: [KeyEvent](/reference/property-types/builtin-structs/#keyevent)) -> [EventResult](/reference/property-types/builtin-enums/#eventresult)
+此函数在按键事件处理期间、调用 `key-pressed` *之前* 被调用。用它来拦截按键按下事件。返回的 [EventResult](/reference/property-types/builtin-enums/#eventresult)
+指示是接受还是拒绝该事件。被拒绝的事件会被转发给父元素。
+
+### capture-key-released(event: [KeyEvent](/reference/property-types/builtin-structs/#keyevent)) -> [EventResult](/reference/property-types/builtin-enums/#eventresult)
+此函数在按键事件处理期间、调用 `key-released` *之前* 被调用。用它来拦截按键释放事件。返回的 [EventResult](/reference/property-types/builtin-enums/#eventresult)
+指示是接受还是拒绝该事件。被拒绝的事件会被转发给父元素。
+
+### key-pressed(event: [KeyEvent](/reference/property-types/builtin-structs/#keyevent)) -> [EventResult](/reference/property-types/builtin-enums/#eventresult)
+在按下按键时调用，参数是一个 [KeyEvent](/reference/keyboard-input/overview/) 结构体。返回的 [EventResult](/reference/property-types/builtin-enums/#eventresult)
+指示是接受还是拒绝该事件。被拒绝的事件会被转发给父元素。
+
+### key-released(event: [KeyEvent](/reference/property-types/builtin-structs/#keyevent)) -> [EventResult](/reference/property-types/builtin-enums/#eventresult)
+在释放按键时调用，参数是一个 [KeyEvent](/reference/keyboard-input/overview/) 结构体。返回的 [EventResult](/reference/property-types/builtin-enums/#eventresult)
+指示是接受还是拒绝该事件。被拒绝的事件会被转发给父元素。
+
+### focus-changed-event(reason: [FocusReason](/reference/property-types/builtin-enums/#focusreason))
+当 `FocusScope` 上的焦点发生变化时调用。参数是一个 [FocusReason](/reference/property-types/builtin-enums/#focusreason) 枚举，包含焦点变化的原因。
+
+### focus-gained(reason: [FocusReason](/reference/property-types/builtin-enums/#focusreason))
+当 `FocusScope` 获得焦点时调用。参数是一个 [FocusReason](/reference/property-types/builtin-enums/#focusreason) 枚举，包含获得焦点的原因。
+
+### focus-lost(reason: [FocusReason](/reference/property-types/builtin-enums/#focusreason))
+当 `FocusScope` 失去焦点时调用。参数是一个 [FocusReason](/reference/property-types/builtin-enums/#focusreason) 枚举，包含失去焦点的原因。
+
+## 函数
+
+### focus()
+调用此函数可将键盘焦点转移到此 `FocusScope`，以便接收后续的 [KeyEvent](/reference/keyboard-input/overview/)。
+
+### clear-focus()
+调用此函数，如果此 `FocusScope` 当前拥有焦点，则移除其键盘焦点。另请参见 [FocusHandling](/guide/development/focus/)。
+
+
+## `KeyBinding`
+
+将 `KeyBinding` 元素放在 `FocusScope` 内即可声明键盘快捷键。
+KeyBinding 使用**逻辑键**，基于按键产生的字符，而不是物理键位。
+
+详情请参见[按键绑定](/reference/keyboard-input/overview/#key-bindings)。
+
+### `KeyBinding` 的属性
+
+#### keys
+<SlintProperty propName="keys" typeName="keys">
+要与传入的按键事件进行匹配的 [keys](/reference/property-types/other-types/#keys)。
+</SlintProperty>
+
+#### enabled
+<SlintProperty propName="enabled" typeName="bool" defaultValue="true">
+此 KeyBinding 当前是否启用。被禁用的 KeyBinding 元素不会消耗按键事件，也永远不会调用其 `activated()` 回调。
+</SlintProperty>
+
+### `KeyBinding` 的回调
+
+#### activated()
+当父 `FocusScope` 收到与此 `KeyBinding` 的 `keys` 匹配的按键事件时调用。

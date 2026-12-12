@@ -1,0 +1,73 @@
+---
+title: "PopupWindow"
+description: "PopupWindow 元素 API。"
+---
+import SlintProperty from '@slint/common-files/src/components/SlintProperty.astro';
+
+```slint playground
+export component Example inherits Window {
+    width: 100px;
+    height: 100px;
+
+    popup := PopupWindow {
+        Rectangle { background: yellow; }
+        x: 20px; y: 20px; height: 50px; width: 50px;
+    }
+
+    TouchArea {
+        clicked => { popup.show(); }
+    }
+}
+```
+
+使用此元素来显示弹出窗口，例如工具提示或弹出式菜单。
+
+:::note[注意]
+不允许从 `PopupWindow` 外部访问弹出层内元素的属性。参见 [#4438](https://github.com/slint-ui/slint/issues/4438)。
+:::
+
+## 属性
+
+### close-policy
+<SlintProperty propName="close-policy" typeName="enum" enumName="PopupClosePolicy" defaultValue="close-on-click">
+使用此属性选择 `PopupWindow` 何时自动关闭。
+默认情况下，任何点击都会将其关闭。
+使用 `no-auto-close` 时，需调用 `close()` 来关闭。
+</SlintProperty>
+
+### is-open
+<SlintProperty propName="is-open" typeName="bool" propertyVisibility="out">
+使用此只读属性来为打开弹出层的元素设置样式，例如
+在下拉框打开时旋转 ComboBox 的箭头。
+当弹出层显示在屏幕上时为 `true`，一旦关闭（例如
+因点击、选择或程序化 `close()` 被关闭）则为 `false`。
+
+弹出层仅在打开时存在，因此其内部的 `changed is-open` 处理器永远不会运行。
+要在弹出层打开或关闭时做出响应，可将 `is-open` 绑定到弹出层外部的属性，
+并处理该属性的变化：
+
+```slint
+export component Example inherits Window {
+    property <bool> popup-open: popup.is-open;
+    changed popup-open => {
+        debug("popup open:", self.popup-open);
+    }
+
+    popup := PopupWindow {
+        Rectangle { background: yellow; }
+    }
+
+    TouchArea {
+        clicked => { popup.show(); }
+    }
+}
+```
+</SlintProperty>
+
+## 函数
+
+### show()
+在屏幕上显示弹出层。
+
+### close()
+关闭弹出层。如果你将 `close-policy` 属性设为 `no-auto-close`，请使用此函数。

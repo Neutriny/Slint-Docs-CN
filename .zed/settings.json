@@ -10,7 +10,7 @@
   },
   "show_whitespaces": "boundary",
   "allow_rewrap": "in_comments",
-  "format_on_save": "on",
+  "format_on_save": "off",
   "inlay_hints": {
     "show_background": true,
     "enabled": true

@@ -1,0 +1,52 @@
+---
+title: "WindowMoveArea"
+description: "WindowMoveArea 元素 API。"
+---
+import SlintProperty from '@slint/common-files/src/components/SlintProperty.astro';
+
+使用 `WindowMoveArea` 可以让用户通过拖动 UI 的某个区域来移动窗口，
+例如无原生装饰窗口（`no-frame: true`）中的自定义标题栏。
+
+当用户在区域内按下鼠标左键并拖动超过一个较小的阈值时，移动就会开始。
+普通点击不会移动窗口，因此像 [TouchArea](/reference/gestures/toucharea/) 这样的子元素仍可交互。
+
+移动由窗口系统执行。
+它需要支持该功能的后端和平台（Windows、macOS、X11 和 Wayland 上的 winit；Qt）。
+在不支持的平台上，该元素不起作用。
+
+当不参与布局时，其宽度和高度默认为父元素的 100%。
+
+```slint playground
+export component Example inherits Window {
+    no-frame: true;
+    preferred-width: 400px;
+    preferred-height: 300px;
+    VerticalLayout {
+        Rectangle {
+            height: 32px;
+            background: #444444;
+            WindowMoveArea {
+                HorizontalLayout {
+                    Text {
+                        text: "My Application";
+                        color: white;
+                        vertical-alignment: center;
+                        horizontal-alignment: center;
+                    }
+                }
+            }
+        }
+        Rectangle {
+            background: white;
+        }
+    }
+}
+```
+
+## 属性
+
+### enabled
+<SlintProperty propName="enabled" typeName="bool" defaultValue="true">
+设为 `false` 可阻止 `WindowMoveArea` 发起窗口移动。
+事件仍会到达子元素。
+</SlintProperty>

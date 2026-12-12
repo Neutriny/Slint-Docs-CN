@@ -1,0 +1,18 @@
+// Deploy this site as plain static assets.
+//
+// This file must stay in the repository: without it, `wrangler deploy` (run by
+// Cloudflare's build system as the deploy command) enters its interactive
+// auto-setup flow, runs `astro add cloudflare`, and injects a
+// `@astrojs/cloudflare` adapter into a project that is meant to be fully static.
+// The adapter then fails the build at the `astro:config:setup` hook
+// (`Found wrangler.jsonc but no cloudflare.config.ts`) and the deployment dies —
+// after `astro build` had already succeeded.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "slint-docs-cn",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+  },
+}

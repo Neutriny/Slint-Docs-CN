@@ -1,13 +1,16 @@
 // Copyright © SixtyFPS GmbH <info@slint.dev>
 // SPDX-License-Identifier: MIT
-import fs from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { definePlugin } from "@expressive-code/core";
 import { h } from "@expressive-code/core/hast";
 import { pluginLineNumbers } from "@expressive-code/plugin-line-numbers";
-
-const __dirname = fileURLToPath(new URL('.', import.meta.url));
-const slintGrammar = JSON.parse(fs.readFileSync(new URL('./slint.tmLanguage.json', import.meta.url), 'utf-8'));
+// Import the Slint TextMate grammar as a module rather than reading it from disk.
+// `ec.config.mjs` and everything it imports are bundled into Astro's SSR/prerender
+// output, so at runtime `import.meta.url` points into `dist/.prerender/chunks/` and
+// `fs.readFileSync(new URL('./slint.tmLanguage.json', import.meta.url))` throws ENOENT.
+// That failure is swallowed by astro-expressive-code, which silently falls back to an
+// empty config — every `slint` code block then renders as plain `txt`. A JSON module
+// import is inlined by the bundler, so it works in `astro build` and `astro dev` alike.
+import slintGrammar from "./slint.tmLanguage.json" with { type: "json" };
 
 function sideBorder() {
     return definePlugin({
